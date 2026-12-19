@@ -1,6 +1,6 @@
 /**
- * Raise Builder — Modern Studio Page Builder UI
- * Matches Midnight Navy + Electric Indigo Executive Admin Panel (Light & Dark Modes)
+ * Raise Builder — Modern Executive Studio Page Builder UI
+ * Clean, high-readability Midnight Navy + Electric Indigo Studio (Light & Dark Modes)
  */
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
@@ -13,11 +13,12 @@ html.theme-light {
 
   /* Topbar & Left Component Studio (Midnight Navy) */
   --pb-chrome-bg: #0B1020;
-  --pb-chrome-surface: #131A2E;
-  --pb-chrome-hover: #19213A;
+  --pb-chrome-surface: #141B31;
+  --pb-chrome-hover: #1C2542;
   --pb-chrome-active: #252550;
-  --pb-chrome-border: rgba(148, 163, 184, 0.14);
-  --pb-chrome-text: #CBD5E1;
+  --pb-chrome-border: rgba(148, 163, 184, 0.16);
+  --pb-chrome-text: #F1F5F9;
+  --pb-chrome-text-soft: #CBD5E1;
   --pb-chrome-muted: #94A3B8;
   --pb-chrome-active-text: #A5B4FC;
 
@@ -25,29 +26,32 @@ html.theme-light {
   --pb-accent: #6366F1;
   --pb-btn-primary: #4F46E5;
   --pb-btn-primary-hover: #4338CA;
-  --pb-accent-soft: rgba(99, 102, 241, 0.14);
+  --pb-accent-soft: rgba(99, 102, 241, 0.12);
+  --pb-accent-ring: rgba(99, 102, 241, 0.24);
 
   /* Canvas & Right Inspector (Light Mode) */
   --pb-canvas-bg: #F5F7FC;
   --pb-canvas-dot: rgba(99, 102, 241, 0.14);
   --pb-panel-bg: #FFFFFF;
   --pb-panel-surface: #F8FAFC;
+  --pb-panel-hover: #F1F5F9;
   --pb-panel-border: #E2E8F0;
   --pb-panel-text: #111827;
   --pb-panel-body: #334155;
   --pb-panel-muted: #64748B;
 
   --pb-topbar-h: 54px;
-  --pb-sidebar-w: 288px;
-  --pb-inspector-w: 320px;
+  --pb-sidebar-w: 268px;
+  --pb-inspector-w: 356px;
 }
 
 html[data-theme="dark"],
 html.theme-dark {
   --pb-canvas-bg: #070B14;
   --pb-canvas-dot: rgba(148, 163, 184, 0.16);
-  --pb-panel-bg: #11182C;
-  --pb-panel-surface: #19213A;
+  --pb-panel-bg: #10172B;
+  --pb-panel-surface: #18213A;
+  --pb-panel-hover: #212C4A;
   --pb-panel-border: rgba(148, 163, 184, 0.16);
   --pb-panel-text: #F1F5F9;
   --pb-panel-body: #CBD5E1;
@@ -57,6 +61,10 @@ html.theme-dark {
 /* ==========================================================================
    BASE STUDIO LAYOUT
    ========================================================================== */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
 
 html, body {
   font-family: var(--pb-font) !important;
@@ -82,11 +90,10 @@ html, body {
   background: var(--pb-chrome-bg) !important;
   border-bottom: 1px solid var(--pb-chrome-border) !important;
   box-shadow: 0 2px 12px rgba(2, 6, 23, 0.25) !important;
-  padding: 0 16px !important;
+  padding: 0 14px !important;
   z-index: 1050 !important;
   display: flex !important;
   align-items: center !important;
-  justify-content: space-between !important;
 }
 
 .preview-header .preview-controls {
@@ -94,7 +101,7 @@ html, body {
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
-  gap: 12px !important;
+  gap: 10px !important;
   margin: 0 !important;
   padding: 0 !important;
 }
@@ -102,7 +109,7 @@ html, body {
 .pb-topbar-left {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
 }
 
@@ -125,7 +132,7 @@ html, body {
 .pb-back-link:hover {
   background: var(--pb-chrome-hover);
   color: #FFFFFF !important;
-  border-color: rgba(165, 180, 252, 0.35);
+  border-color: rgba(165, 180, 252, 0.4);
 }
 
 .pb-brand-badge {
@@ -153,7 +160,7 @@ html, body {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 220px;
+  max-width: 200px;
 }
 
 /* Segmented Device Switcher */
@@ -191,10 +198,8 @@ html, body {
 .preview-header .device-btn.active {
   background: var(--pb-chrome-active) !important;
   color: var(--pb-chrome-active-text) !important;
-  box-shadow: none !important;
 }
 
-/* Topbar Right Actions */
 .preview-header .preview-actions {
   display: flex !important;
   align-items: center !important;
@@ -206,7 +211,7 @@ html, body {
   align-items: center !important;
   justify-content: center !important;
   gap: 6px !important;
-  height: 33px !important;
+  height: 32px !important;
   padding: 0 11px !important;
   border-radius: 8px !important;
   border: 1px solid var(--pb-chrome-border) !important;
@@ -222,11 +227,17 @@ html, body {
 .pb-studio-btn:hover {
   background: var(--pb-chrome-hover) !important;
   color: #FFFFFF !important;
-  border-color: rgba(165, 180, 252, 0.35) !important;
+  border-color: rgba(165, 180, 252, 0.4) !important;
+}
+
+.pb-studio-btn.active {
+  background: var(--pb-chrome-active) !important;
+  color: var(--pb-chrome-active-text) !important;
+  border-color: rgba(99, 102, 241, 0.5) !important;
 }
 
 .pb-studio-btn.pb-icon-only {
-  width: 33px !important;
+  width: 32px !important;
   padding: 0 !important;
 }
 
@@ -241,7 +252,6 @@ html, body {
   background: var(--pb-btn-primary-hover) !important;
   border-color: var(--pb-btn-primary-hover) !important;
   color: #FFFFFF !important;
-  transform: translateY(-1px);
 }
 
 .preview-header .dropdown-menu {
@@ -270,7 +280,7 @@ html, body {
 }
 
 /* ==========================================================================
-   2. MAIN STUDIO WORKSPACE (.app)
+   2. MAIN STUDIO WORKSPACE (.app) + COLLAPSIBLE PANELS
    ========================================================================== */
 
 .app {
@@ -282,8 +292,16 @@ html, body {
   overflow: hidden !important;
 }
 
+html.pb-left-hidden .app > .sidebar {
+  display: none !important;
+}
+
+html.pb-right-hidden .app > .properties {
+  display: none !important;
+}
+
 /* ==========================================================================
-   3. LEFT COMPONENT STUDIO SIDEBAR (.sidebar)
+   3. LEFT COMPONENT STUDIO SIDEBAR (HIGH READABILITY SINGLE-COLUMN LIST)
    ========================================================================== */
 
 .app > .sidebar {
@@ -303,7 +321,7 @@ html, body {
 }
 
 .app > .sidebar .sidebar-header {
-  display: none !important; /* Moved cleanly into the Studio Top Bar */
+  display: none !important;
 }
 
 .app > .sidebar .sidebar-content {
@@ -321,7 +339,7 @@ html, body {
 }
 
 .app > .sidebar .sidebar-content::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.22);
+  background: rgba(148, 163, 184, 0.25);
   border-radius: 999px;
 }
 
@@ -339,25 +357,20 @@ html, body {
 
 .app > .sidebar .sidebar-tab-btn {
   display: flex !important;
-  flex-direction: column !important;
   align-items: center !important;
   justify-content: center !important;
-  gap: 3px !important;
-  padding: 7px 4px !important;
+  gap: 5px !important;
+  padding: 7px 6px !important;
   border: none !important;
   border-radius: 7px !important;
   background: transparent !important;
-  color: var(--pb-chrome-muted) !important;
-  font-size: 0.7rem !important;
+  color: var(--pb-chrome-text-soft) !important;
+  font-size: 0.74rem !important;
   font-weight: 600 !important;
   cursor: pointer;
   transition: all 0.15s ease !important;
   margin: 0 !important;
   width: 100% !important;
-}
-
-.app > .sidebar .sidebar-tab-btn i {
-  font-size: 0.95rem !important;
 }
 
 .app > .sidebar .sidebar-tab-btn:hover {
@@ -368,7 +381,6 @@ html, body {
 .app > .sidebar .sidebar-tab-btn.active {
   background: var(--pb-chrome-active) !important;
   color: var(--pb-chrome-active-text) !important;
-  box-shadow: none !important;
 }
 
 /* Component Search Input */
@@ -388,19 +400,19 @@ html, body {
 
 .pb-component-search {
   width: 100%;
-  height: 34px;
-  padding: 0 12px 0 32px;
+  height: 36px;
+  padding: 0 12px 0 34px;
   border-radius: 8px;
   border: 1px solid var(--pb-chrome-border);
   background: var(--pb-chrome-surface);
-  color: #F8FAFC;
-  font-size: 0.78rem;
+  color: #FFFFFF;
+  font-size: 0.82rem;
   outline: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .pb-component-search::placeholder {
-  color: #64748B;
+  color: #94A3B8;
 }
 
 .pb-component-search:focus {
@@ -408,15 +420,15 @@ html, body {
   box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
 }
 
-/* Tab Section Titles */
+/* Section Titles */
 .app > .sidebar .tab-section h3 {
   font-family: var(--pb-font-display) !important;
   font-size: 0.7rem !important;
   font-weight: 700 !important;
   text-transform: uppercase !important;
   letter-spacing: 0.06em !important;
-  color: #64748B !important;
-  margin: 4px 0 10px !important;
+  color: #94A3B8 !important;
+  margin: 4px 2px 8px !important;
   padding: 0 !important;
   border: none !important;
   display: flex;
@@ -424,49 +436,68 @@ html, body {
   gap: 6px;
 }
 
-/* 2-Column Modern Component Tile Grid */
+/* Clean, High-Contrast Single-Column Component Rows */
 .app > .sidebar .component-list {
-  display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  gap: 8px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
   padding: 0 !important;
   margin: 0 !important;
 }
 
+/* Remove legacy ::before dot clutter */
+.app > .sidebar .component-item::before,
+.app > .sidebar .component-item::after {
+  display: none !important;
+  content: none !important;
+}
+
 .app > .sidebar .component-item {
   display: flex !important;
-  flex-direction: column !important;
+  flex-direction: row !important;
   align-items: center !important;
-  justify-content: center !important;
-  text-align: center !important;
-  gap: 7px !important;
-  padding: 12px 8px !important;
+  justify-content: flex-start !important;
+  text-align: left !important;
+  gap: 10px !important;
+  padding: 8px 10px !important;
   margin: 0 !important;
-  min-height: 74px;
-  border-radius: 10px !important;
+  min-height: 38px !important;
+  border-radius: 8px !important;
   background: var(--pb-chrome-surface) !important;
-  border: 1px solid var(--pb-chrome-border) !important;
-  color: var(--pb-chrome-text) !important;
-  font-size: 0.72rem !important;
+  border: 1px solid rgba(148, 163, 184, 0.12) !important;
+  color: #F1F5F9 !important;
+  font-size: 0.82rem !important;
   font-weight: 500 !important;
-  line-height: 1.25 !important;
+  line-height: 1.3 !important;
   cursor: grab !important;
-  transition: all 0.16s ease !important;
+  transition: all 0.14s ease !important;
   box-shadow: none !important;
 }
 
 .app > .sidebar .component-item i {
-  font-size: 1.1rem !important;
-  color: var(--pb-chrome-active-text) !important;
+  width: 26px !important;
+  height: 26px !important;
+  border-radius: 6px !important;
+  background: rgba(99, 102, 241, 0.16) !important;
+  color: #A5B4FC !important;
+  font-size: 0.82rem !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
   margin: 0 !important;
 }
 
 .app > .sidebar .component-item:hover {
   background: var(--pb-chrome-hover) !important;
-  border-color: rgba(99, 102, 241, 0.55) !important;
+  border-color: rgba(99, 102, 241, 0.6) !important;
   color: #FFFFFF !important;
-  transform: translateY(-1px) !important;
-  box-shadow: 0 4px 12px rgba(2, 6, 23, 0.35) !important;
+  transform: translateX(2px) !important;
+}
+
+.app > .sidebar .component-item:hover i {
+  background: #4F46E5 !important;
+  color: #FFFFFF !important;
 }
 
 .app > .sidebar .component-item:active {
@@ -478,7 +509,7 @@ html, body {
 .app > .sidebar .page-settings-controls {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
 .app > .sidebar .page-settings-controls .form-group {
@@ -490,14 +521,14 @@ html, body {
 }
 
 .app > .sidebar .page-settings-controls label {
-  color: #E2E8F0 !important;
-  font-size: 0.78rem !important;
+  color: #F1F5F9 !important;
+  font-size: 0.82rem !important;
   font-weight: 600 !important;
 }
 
 .app > .sidebar .page-settings-controls small.text-muted {
   color: #94A3B8 !important;
-  font-size: 0.72rem !important;
+  font-size: 0.74rem !important;
 }
 
 .app > .sidebar .page-settings-controls input[type="color"] {
@@ -521,7 +552,7 @@ html, body {
   height: 100% !important;
   overflow-y: auto !important;
   overflow-x: auto !important;
-  padding: 28px !important;
+  padding: 24px !important;
   background-color: var(--pb-canvas-bg) !important;
   background-image: radial-gradient(var(--pb-canvas-dot) 1px, transparent 1px) !important;
   background-size: 20px 20px !important;
@@ -531,30 +562,22 @@ html, body {
 .app > .canvas .page {
   border-radius: 12px !important;
   border: 1px solid var(--pb-panel-border) !important;
-  box-shadow: 0 10px 30px -6px rgba(15, 23, 42, 0.12), 0 4px 12px -4px rgba(15, 23, 42, 0.06) !important;
-  min-height: calc(100vh - 120px) !important;
+  box-shadow: 0 10px 30px -6px rgba(15, 23, 42, 0.14) !important;
+  min-height: calc(100vh - 110px) !important;
   transition: width 0.25s ease, max-width 0.25s ease;
 }
 
 .app > .canvas .dropzone {
-  border: 2px dashed rgba(99, 102, 241, 0.38) !important;
+  border: 2px dashed rgba(99, 102, 241, 0.4) !important;
   border-radius: 12px !important;
-  background: rgba(99, 102, 241, 0.04) !important;
+  background: rgba(99, 102, 241, 0.05) !important;
   color: #475569 !important;
   padding: 40px 24px !important;
   font-weight: 500;
 }
 
-.app > .canvas .dropzone .btn-primary {
-  background: var(--pb-btn-primary) !important;
-  border-color: var(--pb-btn-primary) !important;
-  border-radius: 8px !important;
-  font-weight: 600 !important;
-  padding: 7px 14px !important;
-}
-
 /* ==========================================================================
-   5. RIGHT PROPERTIES INSPECTOR (.properties)
+   5. RIGHT PROPERTIES INSPECTOR (STRUCTURED, ACCORDIONS, ZERO OVERFLOW)
    ========================================================================== */
 
 .app > .properties {
@@ -565,65 +588,276 @@ html, body {
   background: var(--pb-panel-bg) !important;
   border-left: 1px solid var(--pb-panel-border) !important;
   color: var(--pb-panel-body) !important;
-  padding: 16px !important;
+  padding: 0 !important;
   margin: 0 !important;
-  overflow-y: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
   box-shadow: none !important;
 }
 
-.app > .properties > h3 {
+.pb-inspector-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--pb-panel-border);
+  background: var(--pb-panel-bg);
+  flex-shrink: 0;
+}
+
+.pb-inspector-header h3 {
   font-family: var(--pb-font-display) !important;
   font-size: 0.85rem !important;
   font-weight: 700 !important;
   color: var(--pb-panel-text) !important;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  padding-bottom: 12px !important;
-  margin: 0 0 14px 0 !important;
-  border-bottom: 1px solid var(--pb-panel-border) !important;
+  margin: 0 !important;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
-.app > .properties label,
-.app > .properties .form-label {
+.pb-inspector-header h3 i {
+  color: var(--pb-accent);
+}
+
+#property-panel-content {
+  flex: 1 1 auto !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  padding: 14px 16px 28px !important;
+  width: 100% !important;
+}
+
+#property-panel-content::-webkit-scrollbar {
+  width: 5px;
+}
+
+#property-panel-content::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.3);
+  border-radius: 999px;
+}
+
+/* Empty State */
+.pb-empty-inspector {
+  text-align: center;
+  padding: 40px 16px;
+  color: var(--pb-panel-muted);
+}
+
+.pb-empty-inspector i {
+  font-size: 2rem;
+  color: var(--pb-accent);
+  opacity: 0.65;
+  display: block;
+  margin-bottom: 10px;
+}
+
+/* Prevent ANY input or grid from overflowing the right inspector */
+#property-panel-content * {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+#property-panel-content .form-group,
+#property-panel-content .mb-3,
+#property-panel-content .property-group {
+  margin-bottom: 12px !important;
+  min-width: 0 !important;
+}
+
+#property-panel-content label,
+#property-panel-content .form-label {
+  display: block;
   color: var(--pb-panel-text) !important;
-  font-size: 0.78rem !important;
+  font-size: 0.76rem !important;
   font-weight: 600 !important;
-  margin-bottom: 5px;
+  margin-bottom: 5px !important;
 }
 
-.app > .properties input[type="text"],
-.app > .properties input[type="number"],
-.app > .properties input[type="url"],
-.app > .properties input[type="email"],
-.app > .properties select,
-.app > .properties textarea,
-.app > .properties .form-control,
-.app > .properties .form-select {
+#property-panel-content input[type="text"],
+#property-panel-content input[type="number"],
+#property-panel-content input[type="url"],
+#property-panel-content input[type="email"],
+#property-panel-content select,
+#property-panel-content textarea,
+#property-panel-content .form-control,
+#property-panel-content .form-select {
+  width: 100% !important;
+  min-width: 0 !important;
   background: var(--pb-panel-surface) !important;
   color: var(--pb-panel-text) !important;
   border: 1px solid var(--pb-panel-border) !important;
   border-radius: 8px !important;
-  font-size: 0.82rem !important;
+  font-size: 0.8rem !important;
   padding: 7px 10px !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.app > .properties input:focus,
-.app > .properties select:focus,
-.app > .properties textarea:focus {
+#property-panel-content input[type="color"] {
+  width: 100% !important;
+  height: 34px !important;
+  padding: 2px 4px !important;
+  border-radius: 8px !important;
+  border: 1px solid var(--pb-panel-border) !important;
+  background: var(--pb-panel-surface) !important;
+  cursor: pointer;
+}
+
+#property-panel-content input:focus,
+#property-panel-content select:focus,
+#property-panel-content textarea:focus {
   border-color: var(--pb-accent) !important;
   box-shadow: 0 0 0 3px var(--pb-accent-soft) !important;
   outline: none !important;
 }
 
-.app > .properties .btn-primary {
+/* ==========================================================================
+   6. COLLAPSIBLE ACCORDION CARDS FOR SPACING / BORDER CONTROLS
+   ========================================================================== */
+
+#property-panel-content .responsive-spacing-group {
+  background: var(--pb-panel-surface) !important;
+  border: 1px solid var(--pb-panel-border) !important;
+  border-radius: 10px !important;
+  padding: 0 !important;
+  margin: 10px 0 !important;
+  overflow: hidden !important;
+}
+
+#property-panel-content .responsive-spacing-group .spacing-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 10px 12px !important;
+  margin: 0 !important;
+  font-family: var(--pb-font-display) !important;
+  font-size: 0.78rem !important;
+  font-weight: 700 !important;
+  color: var(--pb-panel-text) !important;
+  background: transparent !important;
+  cursor: pointer !important;
+  user-select: none;
+  transition: background-color 0.15s ease;
+}
+
+#property-panel-content .responsive-spacing-group .spacing-header:hover {
+  background: var(--pb-panel-hover) !important;
+}
+
+#property-panel-content .responsive-spacing-group .spacing-header i {
+  color: var(--pb-accent) !important;
+  margin-right: 6px;
+}
+
+#property-panel-content .responsive-spacing-group .spacing-header::after {
+  content: '\F282';
+  font-family: 'bootstrap-icons';
+  font-size: 0.75rem;
+  color: var(--pb-panel-muted);
+  transition: transform 0.2s ease;
+}
+
+#property-panel-content .responsive-spacing-group.pb-open .spacing-header {
+  border-bottom: 1px solid var(--pb-panel-border) !important;
+}
+
+#property-panel-content .responsive-spacing-group.pb-open .spacing-header::after {
+  transform: rotate(180deg);
+}
+
+/* Collapsed by default — keeps inspector super clean & uncluttered */
+#property-panel-content .responsive-spacing-group:not(.pb-open) .device-tabs,
+#property-panel-content .responsive-spacing-group:not(.pb-open) .spacing-controls {
+  display: none !important;
+}
+
+/* Modern Segmented Device Tabs inside Margin / Padding / Border */
+#property-panel-content .responsive-spacing-group .device-tabs {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 4px !important;
+  padding: 8px 10px 4px !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border: none !important;
+}
+
+#property-panel-content .responsive-spacing-group .device-tab {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  padding: 5px 4px !important;
+  border-radius: 7px !important;
+  border: 1px solid var(--pb-panel-border) !important;
+  background: var(--pb-panel-bg) !important;
+  color: var(--pb-panel-muted) !important;
+  font-size: 0.71rem !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  transition: all 0.14s ease !important;
+  min-width: 0 !important;
+}
+
+#property-panel-content .responsive-spacing-group .device-tab:hover {
+  color: var(--pb-panel-text) !important;
+  border-color: var(--pb-accent) !important;
+}
+
+#property-panel-content .responsive-spacing-group .device-tab.active {
   background: var(--pb-btn-primary) !important;
   border-color: var(--pb-btn-primary) !important;
+  color: #FFFFFF !important;
+}
+
+/* Zero-Overflow 2-Column Spacing Grid */
+#property-panel-content .responsive-spacing-group .spacing-controls {
+  padding: 8px 10px 12px !important;
+}
+
+#property-panel-content .responsive-spacing-group .spacing-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  width: 100% !important;
+}
+
+#property-panel-content .responsive-spacing-group .spacing-item {
+  min-width: 0 !important;
+  width: 100% !important;
+  margin: 0 !important;
+}
+
+#property-panel-content .responsive-spacing-group .spacing-item label {
+  font-size: 0.7rem !important;
+  color: var(--pb-panel-muted) !important;
+  margin-bottom: 3px !important;
+}
+
+#property-panel-content .responsive-spacing-group .spacing-item input,
+#property-panel-content .responsive-spacing-group .spacing-item select {
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: 6px 8px !important;
+  font-size: 0.76rem !important;
+}
+
+/* Buttons inside Inspector */
+#property-panel-content .btn {
   border-radius: 8px !important;
+  font-size: 0.78rem !important;
   font-weight: 600 !important;
 }
 
+#property-panel-content .btn-primary {
+  background: var(--pb-btn-primary) !important;
+  border-color: var(--pb-btn-primary) !important;
+  color: #FFFFFF !important;
+}
+
 /* ==========================================================================
-   6. FLOATING STRUCTURE PANEL & MODALS
+   7. FLOATING STRUCTURE PANEL & MODALS
    ========================================================================== */
 
 .floating-structure-panel {

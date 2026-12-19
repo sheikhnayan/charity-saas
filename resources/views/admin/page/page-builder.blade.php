@@ -2749,6 +2749,9 @@ button a:hover {
         <a href="{{ $builderBackUrl ?? '/admins/page' }}" class="pb-back-link">
           <i class="bi bi-arrow-left"></i> Back
         </a>
+        <button class="pb-studio-btn pb-icon-only active" id="pbToggleLeft" type="button" title="Toggle Elements Sidebar">
+          <i class="bi bi-layout-sidebar"></i>
+        </button>
         <span class="pb-brand-badge">RB</span>
         <h1 class="pb-page-title">{{ $builderTitle ?? ($data->name ?? 'Page Builder') }}</h1>
       </div>
@@ -2800,6 +2803,10 @@ button a:hover {
           </ul>
         </div>
         @endif
+
+        <button class="pb-studio-btn pb-icon-only active" id="pbToggleRight" type="button" title="Toggle Inspector Panel">
+          <i class="bi bi-layout-sidebar-reverse"></i>
+        </button>
 
         <button class="pb-studio-btn pb-icon-only" id="pbThemeToggle" type="button" title="Toggle Light / Dark Mode">
           <i class="bi bi-moon-stars" id="pbThemeIcon"></i>
@@ -3033,8 +3040,19 @@ button a:hover {
     </div>
 
     <div class="properties" id="properties">
-      <h3>Properties</h3>
-      <div id="property-panel-content">Select a component to edit its properties</div>
+      <div class="pb-inspector-header">
+        <h3><i class="bi bi-sliders2"></i> Inspector</h3>
+        <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" onclick="document.getElementById('pbToggleRight')?.click()" title="Hide Inspector" style="font-size: 0.72rem;">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+      <div id="property-panel-content">
+        <div class="pb-empty-inspector">
+          <i class="bi bi-cursor"></i>
+          <div class="fw-semibold mb-1" style="color: var(--pb-panel-text);">No Element Selected</div>
+          <small>Click any element on the canvas to edit its content, spacing, and styling.</small>
+        </div>
+      </div>
     </div>
 
     <!-- Floating Structure Panel -->
@@ -22427,6 +22445,35 @@ document.addEventListener('DOMContentLoaded', function() {
                 const label = (item.textContent || '').toLowerCase();
                 item.style.display = (!q || label.includes(q)) ? '' : 'none';
             });
+        });
+    }
+
+    // Left & Right Studio Panel Toggles
+    const leftBtn = document.getElementById('pbToggleLeft');
+    const rightBtn = document.getElementById('pbToggleRight');
+    if (leftBtn) {
+        leftBtn.addEventListener('click', function () {
+            const hidden = document.documentElement.classList.toggle('pb-left-hidden');
+            leftBtn.classList.toggle('active', !hidden);
+        });
+    }
+    if (rightBtn) {
+        rightBtn.addEventListener('click', function () {
+            const hidden = document.documentElement.classList.toggle('pb-right-hidden');
+            rightBtn.classList.toggle('active', !hidden);
+        });
+    }
+
+    // Collapsible Accordions for Responsive Margin / Padding / Border in Inspector
+    const propPanel = document.getElementById('property-panel-content');
+    if (propPanel) {
+        propPanel.addEventListener('click', function (e) {
+            const header = e.target.closest('.responsive-spacing-group .spacing-header');
+            if (!header) return;
+            const group = header.closest('.responsive-spacing-group');
+            if (group) {
+                group.classList.toggle('pb-open');
+            }
         });
     }
 })();
