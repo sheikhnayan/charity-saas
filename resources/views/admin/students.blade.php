@@ -7,30 +7,19 @@
 <link rel="stylesheet" href="https://cdn.linearicons.com/free/1.0.0/icon-font.min.css">
 
 <style>
-    .forms-wizard li.done em::before, .lnr-checkmark-circle::before {
-  content: "\e87f";
-}
-
-.forms-wizard li.done em::before {
-  display: block;
-  font-size: 1.2rem;
-  height: 42px;
-  line-height: 40px;
-  text-align: center;
-  width: 42px;
-}
-
-.forms-wizard li.done em {
-  font-family: Linearicons-Free;
-}
-
-.dt-buttons button span {
-  color: #000 !important;
-}
-
-.paginate_buttons a {
-  color: #000 !important;
-}
+  .registrations-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .registrations-table-wrap table.dataTable {
+    width: 100% !important;
+    min-width: 980px;
+  }
+  .registrations-table-wrap th,
+  .registrations-table-wrap td {
+    white-space: nowrap;
+  }
 </style>
     <!-- Content wrapper -->
     <div class="content-wrapper">
@@ -89,24 +78,27 @@
 
                         <div class="row">
                             <div class="col-lg">
-                                <div class="card-shadow-primary p-4 card-border text-white mb-3 card bg-primary" style="background: #fff !important;">
-                                    <div class="mb-3">
-                                        <label for="websiteFilter" class="form-label">Filter by Website:</label>
-                                        <select id="websiteFilter" class="form-select" style="max-width:300px;">
-                                            <option value="">All Websites</option>
-                                            @foreach($websites as $website)
-                                                <option value="{{ $website->name }}">{{ $website->name }}</option>
-                                            @endforeach
-                                        </select>
+                                <div class="card p-4 mb-3">
+                                    <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-3">
+                                        <div>
+                                            <label for="websiteFilter" class="form-label">Filter by Website:</label>
+                                            <select id="websiteFilter" class="form-select" style="min-width: 260px; max-width: 320px;">
+                                                <option value="">All Websites</option>
+                                                @foreach($websites as $website)
+                                                    <option value="{{ $website->name }}">{{ $website->name }}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                        <!-- Mass Approve Button -->
+                                        <div class="d-flex align-items-center gap-2">
+                                            <button id="massApproveBtn" class="btn btn-success d-none" style="display: none;">
+                                                <i class="fas fa-check-double me-1"></i> Mass Approve Selected
+                                            </button>
+                                            <span id="selectedCount" class="text-muted small"></span>
+                                        </div>
                                     </div>
-                                    <!-- Mass Approve Button -->
-                                    <div class="mb-3">
-                                        <button id="massApproveBtn" class="btn btn-success d-none" style="display: none;">
-                                            <i class="fas fa-check-double"></i> Mass Approve Selected
-                                        </button>
-                                        <span id="selectedCount" class="ms-2 text-muted"></span>
-                                    </div>
-                                    <table class="table table-striped">
+                                    <div class="table-responsive registrations-table-wrap">
+                                    <table class="table table-striped align-middle w-100" id="registrationsTable">
                                         <thead>
                                             <tr>
                                                 <th style="width: 40px;"><input type="checkbox" id="selectAll" title="Select All"></th>
@@ -176,6 +168,7 @@
                                             @endif
                                         </tbody>
                                     </table>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -188,12 +181,6 @@
             <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
             <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css">
             <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.1/css/buttons.dataTables.min.css">
-            <style>
-                .dataTables_wrapper .dataTables_paginate .paginate_button.current,
-                .dataTables_wrapper .dataTables_paginate .paginate_button {
-                    color: #000 !important;
-                }
-            </style>
             <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
             <script src="https://cdn.datatables.net/buttons/2.4.1/js/dataTables.buttons.min.js"></script>
             <script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.html5.min.js"></script>
@@ -236,10 +223,10 @@
             <script>
                 $(document).ready(function() {
                     // Initialize DataTable with export/import buttons
-                    let table = new DataTable('.table', {
+                    let table = new DataTable('#registrationsTable', {
                         dom: 'Bfrtip',
                         pageLength: 25,
-                        scrollX: true,
+                        autoWidth: false,
                         buttons: [
                             'copy', 'csv', 'excel', 'pdf', 'print'
                         ]

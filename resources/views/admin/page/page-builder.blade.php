@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Simple Page Builder</title>
+  <title>{{ $builderTitle ?? 'Page Builder' }} — Raise Builder</title>
+  @include('partials.backend-theme-init')
   <link rel="stylesheet" href="{{ asset('css/style.css') }}">
   <link rel="stylesheet" href="{{ asset('auction.css') }}">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
@@ -2719,6 +2720,8 @@ button a:hover {
 
 
   </style>
+  <!-- Modern Executive Studio Page Builder Theme -->
+  <link rel="stylesheet" href="{{ asset('user/assets/css/modern-page-builder.css') }}?v={{ filemtime(public_path('user/assets/css/modern-page-builder.css')) }}">
 </head>
 <body>
     <!-- Professional Notification Container -->
@@ -2739,9 +2742,17 @@ button a:hover {
     <input type="hidden" name="page_id" id="page_id" value="{{ $data->id }}">
     <input type="hidden" name="website_type" id="website_type" value="{{ $data->website ? $data->website->type : 'fundraiser' }}">
   
-  <!-- Responsive Preview Header -->
+  <!-- Modern Studio Top Bar -->
   <div class="preview-header">
     <div class="preview-controls">
+      <div class="pb-topbar-left">
+        <a href="{{ $builderBackUrl ?? '/admins/page' }}" class="pb-back-link">
+          <i class="bi bi-arrow-left"></i> Back
+        </a>
+        <span class="pb-brand-badge">RB</span>
+        <h1 class="pb-page-title">{{ $builderTitle ?? ($data->name ?? 'Page Builder') }}</h1>
+      </div>
+
       <div class="device-preview">
         <button class="device-btn active" data-device="desktop" title="Desktop View">
           <i class="bi bi-laptop"></i>
@@ -2753,16 +2764,53 @@ button a:hover {
           <i class="bi bi-phone"></i>
         </button>
       </div>
-      
+
       <div class="preview-actions">
-        <button class="btn btn-outline" onclick="undoLastAction()" title="Undo">
+        <button class="pb-studio-btn pb-icon-only" onclick="undoLastAction()" title="Undo">
           <i class="bi bi-arrow-counterclockwise"></i>
         </button>
-        <button class="btn btn-outline" onclick="redoLastAction()" title="Redo">
+        <button class="pb-studio-btn pb-icon-only" onclick="redoLastAction()" title="Redo">
           <i class="bi bi-arrow-clockwise"></i>
         </button>
-        <button class="btn btn-primary" onclick="previewPage()" title="Preview">
+        <button class="pb-studio-btn" onclick="toggleStructurePanel()" title="Toggle Page Structure">
+          <i class="bi bi-diagram-3"></i> Structure
+        </button>
+
+        @if(!isset($showTemplateActions) || $showTemplateActions)
+        <div class="dropdown">
+          <button class="pb-studio-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="bi bi-layout-text-window-reverse"></i> Templates
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li>
+              <button type="button" class="dropdown-item" onclick="showInsertSectionTemplateModal()">
+                <i class="bi bi-folder-symlink text-primary"></i> Insert Section
+              </button>
+            </li>
+            <li>
+              <button type="button" class="dropdown-item" onclick="showApplyTemplateModal()">
+                <i class="bi bi-clipboard-plus text-info"></i> Apply Template
+              </button>
+            </li>
+            <li>
+              <button type="button" class="dropdown-item" onclick="showSaveAsTemplateModal()">
+                <i class="bi bi-file-earmark-plus text-success"></i> Save as Template
+              </button>
+            </li>
+          </ul>
+        </div>
+        @endif
+
+        <button class="pb-studio-btn pb-icon-only" id="pbThemeToggle" type="button" title="Toggle Light / Dark Mode">
+          <i class="bi bi-moon-stars" id="pbThemeIcon"></i>
+        </button>
+
+        <button class="pb-studio-btn" onclick="previewPage()" title="Preview Page">
           <i class="bi bi-eye"></i> Preview
+        </button>
+
+        <button class="pb-studio-btn pb-studio-btn-primary" onclick="saveBuilderState()">
+          <i class="bi bi-check2-circle"></i> {{ $builderSaveLabel ?? 'Save Page' }}
         </button>
       </div>
     </div>
@@ -2771,54 +2819,29 @@ button a:hover {
   <div class="app">
     <div class="sidebar">
         <div class="sidebar-header">
-            <button class="back-btn">
-                <a href="{{ $builderBackUrl ?? '/admins/page' }}">
-                    <i class="bi bi-arrow-left"></i> Back
-                </a>
-            </button>
             <h2><i class="bi bi-tools"></i> {{ $builderTitle ?? 'Page Builder' }}</h2>
         </div>
-        
+
         <div class="sidebar-content">
             <div class="sidebar-controls">
                 <button class="sidebar-tab-btn active" onclick="showTab('componentsTab')">
-                    <i class="bi bi-puzzle"></i> Components
+                    <i class="bi bi-grid-1x2"></i> Elements
                 </button>
                 <button class="sidebar-tab-btn" onclick="showTab('featuresTab')">
-                    <i class="bi bi-star"></i> Features
+                    <i class="bi bi-stars"></i> Features
                 </button>
                 <button class="sidebar-tab-btn" onclick="showTab('pageSettingsTab')">
-                    <i class="bi bi-gear"></i> Page Settings
+                    <i class="bi bi-sliders"></i> Settings
                 </button>
             </div>
-            
-            <button class="structure-toggle-btn" onclick="toggleStructurePanel()">
-                <i class="bi bi-diagram-3"></i> Structure
-            </button>
-            
-            <button class="save-btn" onclick="saveBuilderState()">
-                <i class="bi bi-check-circle"></i> {{ $builderSaveLabel ?? 'Save Page' }}
-            </button>
 
-            @if(!isset($showTemplateActions) || $showTemplateActions)
-            <button class="save-btn" onclick="showSaveAsTemplateModal()" style="background: #28a745; margin-left: 10px;">
-                <i class="bi bi-file-earmark-plus"></i> Save as Template
-            </button>
-            
-            <button class="save-btn" onclick="showApplyTemplateModal()" style="background: #17a2b8; margin-left: 10px;">
-                <i class="bi bi-clipboard-plus"></i> Apply Template
-            </button>
-            
-            <button class="save-btn" onclick="showInsertSectionTemplateModal()" style="background: #6f42c1; margin-left: 10px;">
-                <i class="bi bi-folder-symlink"></i> Insert Section
-            </button>
-            @endif
+            <div class="pb-component-search-wrap" id="pbSearchWrap">
+                <i class="bi bi-search"></i>
+                <input type="text" id="pbComponentSearch" class="pb-component-search" placeholder="Search elements & features..." autocomplete="off">
+            </div>
 
             <div id="componentsTab" class="tab-section">
-                <h3><i class="bi bi-collection"></i> Components</h3>
-                <div class="drag-drop-info" style="background: #e3f2fd; border: 1px solid #90caf9; border-radius: 4px; padding: 8px; margin-bottom: 15px; font-size: 12px; color: #0d47a1;">
-                    <i class="fas fa-info-circle"></i> <strong>New:</strong> Drag components between columns! Hover over components in columns to see the drag handle (⋮⋮). You can also drop components between existing ones - look for blue insertion zones while dragging.
-                </div>
+                <h3><i class="bi bi-collection"></i> Elements</h3>
                 <div class="component-list">
                 <div class="component-item" draggable="true" data-type="inner-section"><i class="fas fa-layer-group me-2"></i>Inner Section</div>
                 @if(($builderMode ?? null) === 'header')
@@ -22367,5 +22390,46 @@ document.addEventListener('DOMContentLoaded', function() {
 
 
 
+<script>
+(function () {
+    // Sync Light/Dark theme with Admin Panel
+    const THEME_KEY = 'rb_backend_theme';
+    const toggleBtn = document.getElementById('pbThemeToggle');
+    const toggleIcon = document.getElementById('pbThemeIcon');
+
+    function syncTheme(theme) {
+        const t = theme === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', t);
+        document.documentElement.classList.toggle('theme-dark', t === 'dark');
+        document.documentElement.classList.toggle('theme-light', t === 'light');
+        if (toggleIcon) {
+            toggleIcon.className = t === 'dark' ? 'bi bi-sun' : 'bi bi-moon-stars';
+        }
+        try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
+    }
+
+    syncTheme(document.documentElement.getAttribute('data-theme') || 'light');
+
+    if (toggleBtn) {
+        toggleBtn.addEventListener('click', function () {
+            const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            syncTheme(next);
+        });
+    }
+
+    // Live Component & Feature Search Filter
+    const searchInput = document.getElementById('pbComponentSearch');
+    if (searchInput) {
+        searchInput.addEventListener('input', function () {
+            const q = this.value.trim().toLowerCase();
+            const items = document.querySelectorAll('#componentsTab .component-item, #featuresTab .component-item');
+            items.forEach(function (item) {
+                const label = (item.textContent || '').toLowerCase();
+                item.style.display = (!q || label.includes(q)) ? '' : 'none';
+            });
+        });
+    }
+})();
+</script>
 </body>
 </html>

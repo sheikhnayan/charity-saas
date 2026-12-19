@@ -9,112 +9,137 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
 <style>
-    body {
-        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-        background: #f8f9fa !important;
-        min-height: 100vh;
-    }
-    
     .analytics-container {
-        background: #f8f9fa;
+        background: transparent;
         padding: 0;
-        min-height: 100vh;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: hidden;
     }
-    
+
+    .analytics-container .row {
+        margin-left: 0;
+        margin-right: 0;
+    }
+
     .dashboard-header {
-        background: #ffffff;
-        border-radius: 0;
-        padding: 20px 24px;
-        margin-bottom: 0;
-        border-bottom: 1px solid #e5e7eb;
-        box-shadow: none;
+        background: var(--rb-surface);
+        border: 1px solid var(--rb-border);
+        border-radius: var(--rb-radius-lg, 14px);
+        padding: 18px 22px;
+        margin-bottom: 16px;
+        box-shadow: var(--rb-shadow-xs);
     }
-    
+
     .dashboard-title {
-        color: #111827;
-        font-weight: 600;
-        font-size: 1rem;
+        color: var(--rb-text);
+        font-weight: 700;
+        font-size: 1.2rem;
         margin: 0;
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: 10px;
     }
-    
+
+    .dashboard-title i {
+        color: var(--rb-primary);
+    }
+
     .dashboard-subtitle {
-        color: #6b7280;
-        font-size: 0.875rem;
+        color: var(--rb-text-muted);
+        font-size: 0.85rem;
         margin: 4px 0 0 0;
         font-weight: 400;
     }
-    
+
     .filter-controls {
-        background: #ffffff;
-        border-radius: 0;
-        padding: 16px 24px;
-        border-bottom: 1px solid #e5e7eb;
-        box-shadow: none;
+        background: var(--rb-surface);
+        border: 1px solid var(--rb-border);
+        border-radius: var(--rb-radius-lg, 14px);
+        padding: 16px 20px;
+        box-shadow: var(--rb-shadow-xs);
     }
-    
+
     .filter-controls select, .filter-controls input {
-        background: #ffffff;
-        border: 1px solid #d1d5db;
-        border-radius: 6px;
+        background: var(--rb-surface-2);
+        color: var(--rb-text);
+        border: 1px solid var(--rb-border-strong);
+        border-radius: 8px;
         padding: 8px 12px;
         font-weight: 400;
-        font-size: 0.875rem;
+        font-size: 0.85rem;
         transition: all 0.2s ease;
     }
-    
+
     .filter-controls select:focus, .filter-controls input:focus {
-        background: white;
-        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-        border-color: #3b82f6;
+        background: var(--rb-surface);
+        box-shadow: 0 0 0 3px var(--rb-primary-ring);
+        border-color: var(--rb-primary);
         outline: none;
     }
-    
+
     .filter-controls label {
-        color: #374151 !important;
-        font-weight: 500;
-        font-size: 0.875rem;
+        color: var(--rb-text) !important;
+        font-weight: 600;
+        font-size: 0.8rem;
         margin-bottom: 6px;
     }
-    
+
     .btn-filter {
-        background: #1f2937;
-        border: none;
-        border-radius: 6px;
+        background: var(--rb-primary-btn, #4F46E5);
+        border: 1px solid var(--rb-primary-btn, #4F46E5);
+        border-radius: 8px;
         padding: 8px 16px;
-        color: white;
-        font-weight: 500;
-        font-size: 0.875rem;
+        color: #FFFFFF;
+        font-weight: 600;
+        font-size: 0.85rem;
         transition: all 0.2s ease;
         box-shadow: none;
     }
-    
+
     .btn-filter:hover {
-        background: #111827;
-        transform: none;
-        box-shadow: none;
-        color: white;
+        background: var(--rb-primary-hover, #4338CA);
+        border-color: var(--rb-primary-hover, #4338CA);
+        color: #FFFFFF;
     }
-    
+
+    .analytics-container .metric-card,
+    .analytics-container .chart-card,
+    .analytics-container .analytics-card,
+    .analytics-container .kpi-card {
+        background: var(--rb-surface) !important;
+        border: 1px solid var(--rb-border) !important;
+        border-radius: var(--rb-radius-lg, 14px) !important;
+        color: var(--rb-text) !important;
+        box-shadow: var(--rb-shadow-xs) !important;
+    }
+
+    .analytics-container .metric-label {
+        color: var(--rb-text-muted) !important;
+    }
+
+    .analytics-container .metric-value {
+        color: var(--rb-text) !important;
+    }
+
     .period-selector {
         display: inline-flex;
         gap: 0.5rem;
         padding: 0.25rem;
-        background: #f3f4f6;
-        border-radius: 6px;
+        background: var(--rb-surface-2);
+        border: 1px solid var(--rb-border);
+        border-radius: 8px;
     }
-    
+
     .period-btn {
         padding: 0.375rem 0.75rem;
         border: none;
         background: transparent;
-        border-radius: 4px;
-        font-size: 0.875rem;
+        border-radius: 6px;
+        font-size: 0.85rem;
         cursor: pointer;
         transition: all 0.2s;
-        color: #6b7280;
+        color: var(--rb-text-muted);
         font-weight: 500;
     }
     
@@ -412,6 +437,8 @@
         to { opacity: 1; transform: translateY(0); }
     }
 </style>
+<div class="content-wrapper">
+<div class="container-xxl flex-grow-1 container-p-y">
 <div class="analytics-container">
     <!-- Dashboard Header -->
     <div class="dashboard-header">
@@ -983,9 +1010,7 @@
         </div>
     </div>
 </div>
-{{-- @endsection --}}
-        </div>
-    </div>
+</div>
 </div>
 
 <script>
