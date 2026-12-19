@@ -133,28 +133,15 @@
                 <a href="{{ route('admin.change-password') }}" class="menu-link"><i class="menu-icon tf-icons bx bx-lock"></i><div data-i18n="Change Password">Change Password</div></a>
             </li>
 
-            <li class="menu-header small text-uppercase"><span class="menu-header-text">Reports</span></li>
+            <li class="menu-header small text-uppercase"><span class="menu-header-text">Reports &amp; Analytics</span></li>
 
-            <li class="menu-item {{ request()->is('analytics') || request()->is('analytics/*') ? 'active open' : '' }}">
-                <a href="javascript:void(0);" class="menu-link menu-toggle"><i class="menu-icon tf-icons bx bx-chart"></i><div data-i18n="Analytics">Analytics</div></a>
-                <ul class="menu-sub">
-                    <li class="menu-item {{ request()->is('analytics') && !request()->is('analytics/*') ? 'active' : '' }}"><a href="{{ route('analytics.dashboard') }}" class="menu-link"><div data-i18n="Dashboard">Dashboard</div></a></li>
-                    <li class="menu-item {{ request()->is('analytics/utm') ? 'active' : '' }}"><a href="{{ route('analytics.utm') }}" class="menu-link"><div data-i18n="UTM Attribution">UTM Attribution</div></a></li>
-                    <li class="menu-item {{ request()->is('analytics/referrer') ? 'active' : '' }}"><a href="{{ route('analytics.referrer') }}" class="menu-link"><div data-i18n="Referrer Analytics">Referrer Analytics</div></a></li>
-                </ul>
-            </li>
-
+            <li class="menu-item {{ request()->is('analytics') && !request()->is('analytics/*') ? 'active' : '' }}"><a href="{{ route('analytics.dashboard') }}" class="menu-link"><i class="menu-icon tf-icons bx bx-line-chart"></i><div data-i18n="Dashboard">Analytics</div></a></li>
+            <li class="menu-item {{ request()->is('analytics/utm*') ? 'active' : '' }}"><a href="{{ route('analytics.utm') }}" class="menu-link"><i class="menu-icon tf-icons bx bx-link-alt"></i><div data-i18n="UTM Attribution">UTM Attribution</div></a></li>
+            <li class="menu-item {{ request()->is('analytics/referrer*') ? 'active' : '' }}"><a href="{{ route('analytics.referrer') }}" class="menu-link"><i class="menu-icon tf-icons bx bx-share-alt"></i><div data-i18n="Referrer Analytics">Referrer Analytics</div></a></li>
+            <li class="menu-item {{ request()->is('hotjar/heatmaps*') ? 'active' : '' }}"><a href="{{ route('hotjar.heatmaps') }}" class="menu-link"><i class="menu-icon tf-icons bx bx-map"></i><div data-i18n="Heatmaps">Heatmaps</div></a></li>
+            <li class="menu-item {{ request()->is('hotjar/recordings*') ? 'active' : '' }}"><a href="{{ route('hotjar.recordings') }}" class="menu-link"><i class="menu-icon tf-icons bx bx-video-recording"></i><div data-i18n="Session Recordings">Session Recordings</div></a></li>
             <li class="menu-item {{ request()->is('qr-codes*') ? 'active' : '' }}"><a href="{{ route('admin.qr.index') }}" class="menu-link"><i class="menu-icon tf-icons bx bx-qr"></i><div data-i18n="QR Codes">QR Codes</div></a></li>
-
             <li class="menu-item {{ request()->is('fraud*') ? 'active' : '' }}"><a href="{{ route('fraud.index') }}" class="menu-link"><i class="menu-icon tf-icons bx bx-shield-alt-2"></i><div data-i18n="Fraud Detection">Fraud Detection</div></a></li>
-
-            <li class="menu-item {{ request()->is('hotjar*') || request()->is('heatmaps*') || request()->is('recordings*') ? 'active open' : '' }}">
-                <a href="javascript:void(0);" class="menu-link menu-toggle"><i class="menu-icon tf-icons bx bx-map"></i><div data-i18n="User Behavior">User Behavior</div></a>
-                <ul class="menu-sub">
-                    <li class="menu-item {{ request()->is('hotjar/heatmaps') ? 'active' : '' }}"><a href="{{ route('hotjar.heatmaps') }}" class="menu-link"><div data-i18n="Heatmaps">Heatmaps</div></a></li>
-                    <li class="menu-item {{ request()->is('hotjar/recordings') ? 'active' : '' }}"><a href="{{ route('hotjar.recordings') }}" class="menu-link"><div data-i18n="Session Recordings">Session Recordings</div></a></li>
-                </ul>
-            </li>
 
             <li class="menu-item {{ request()->is('admins/donation') ? 'active' : '' }}"><a href="{{ route('admin.donation') }}" class="menu-link"><i class="menu-icon tf-icons bx bx-transfer"></i><div data-i18n="Transactions">Transactions</div></a></li>
 

@@ -98,22 +98,24 @@
     if (!input || !dropdown) return;
 
     function getNavItems() {
-      const links = document.querySelectorAll('#layout-menu a.menu-link[href]');
+      const nodes = document.querySelectorAll('#layout-menu .menu-inner > li');
       const items = [];
-      links.forEach(function (link) {
-        const href = link.getAttribute('href');
-        if (!href || href === 'javascript:void(0);' || href === '#' || href.includes('/logout')) return;
-        const text = (link.textContent || '').replace(/\s+/g, ' ').trim();
-        if (!text) return;
-        let group = 'Navigation';
-        const parentSub = link.closest('.menu-sub');
-        if (parentSub) {
-          const parentToggle = parentSub.previousElementSibling;
-          if (parentToggle) {
-            group = (parentToggle.textContent || '').replace(/\s+/g, ' ').trim();
-          }
+      let currentSection = 'Navigation';
+
+      nodes.forEach(function (li) {
+        if (li.classList.contains('menu-header')) {
+          const text = (li.textContent || '').replace(/\s+/g, ' ').trim();
+          if (text) currentSection = text;
+          return;
         }
-        items.push({ text: text, href: href, group: group });
+        const links = li.querySelectorAll('a.menu-link[href]');
+        links.forEach(function (link) {
+          const href = link.getAttribute('href');
+          if (!href || href === 'javascript:void(0);' || href === '#' || href.includes('/logout')) return;
+          const text = (link.textContent || '').replace(/\s+/g, ' ').trim();
+          if (!text) return;
+          items.push({ text: text, href: href, group: currentSection });
+        });
       });
       return items;
     }
