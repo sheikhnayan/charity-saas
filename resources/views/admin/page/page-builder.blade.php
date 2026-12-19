@@ -3046,6 +3046,14 @@ button a:hover {
           <i class="bi bi-x-lg"></i>
         </button>
       </div>
+      <div class="pb-inspector-tabs" id="pbInspectorTabs">
+        <button type="button" class="pb-inspector-tab active" data-tab="content">
+          <i class="bi bi-pencil-square"></i> Content
+        </button>
+        <button type="button" class="pb-inspector-tab" data-tab="design">
+          <i class="bi bi-palette"></i> Design &amp; Spacing
+        </button>
+      </div>
       <div id="property-panel-content">
         <div class="pb-empty-inspector">
           <i class="bi bi-cursor"></i>
@@ -3756,7 +3764,7 @@ button a:hover {
       const pageContent = document.getElementById('page').innerHTML;
       
       // Create preview window
-      const previewWindow = window.open('', '_blank', 'width=1200,height=800');
+      const previewWindow = window.open('', '_blank');
       
       // Get current website type for proper styling
       const websiteTypeElement = document.querySelector('input[name="website_type"]:checked');
@@ -22464,8 +22472,86 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Collapsible Accordions for Responsive Margin / Padding / Border in Inspector
+    // Collapsible Accordions & Smart Content / Design Tabs in Right Inspector
     const propPanel = document.getElementById('property-panel-content');
+    const inspectorTabs = document.getElementById('pbInspectorTabs');
+    let activeInspectorTab = 'content';
+
+    const DESIGN_KEYWORDS = [
+        'responsive margin', 'responsive padding', 'responsive border',
+        'margin', 'padding', 'border', 'background', 'text align',
+        'alignment', 'box shadow', 'shadow', 'opacity', 'z-index',
+        'custom css', 'css class', 'width', 'height', 'radius', 'animation'
+    ];
+
+    function classifyInspectorNode(node) {
+        if (node.classList.contains('responsive-spacing-group')) return 'design';
+        const labelEl = node.querySelector('label, h6, h5, .spacing-header');
+        const labelText = (labelEl ? labelEl.textContent : node.textContent || '').trim().toLowerCase();
+        // If the block has rich content inputs (textarea, file, quill, multiple content fields), keep in Content
+        if (node.querySelector('.ql-editor, textarea, input[type="file"]')) return 'content';
+        for (let i = 0; i < DESIGN_KEYWORDS.length; i++) {
+            if (labelText.startsWith(DESIGN_KEYWORDS[i]) || labelText.includes('responsive ' + DESIGN_KEYWORDS[i])) {
+                return 'design';
+            }
+        }
+        return 'content';
+    }
+
+    function applyInspectorTab(tab) {
+        if (!propPanel) return;
+        activeInspectorTab = tab;
+        if (inspectorTabs) {
+            inspectorTabs.querySelectorAll('.pb-inspector-tab').forEach(function (btn) {
+                btn.classList.toggle('active', btn.dataset.tab === tab);
+            });
+        }
+        const children = Array.from(propPanel.children).filter(function (el) {
+            return !el.classList.contains('pb-empty-inspector') && !el.classList.contains('pb-tab-empty') && el.tagName !== 'SCRIPT' && el.tagName !== 'STYLE';
+        });
+        children.forEach(function (el) {
+            const group = el.dataset.pbTab || 'content';
+            el.setAttribute('data-pb-hidden', group === tab ? '0' : '1');
+        });
+    }
+
+    function organizeInspector() {
+        if (!propPanel || !inspectorTabs) return;
+        const children = Array.from(propPanel.children).filter(function (el) {
+            return !el.classList.contains('pb-empty-inspector') && !el.classList.contains('pb-tab-empty') && el.tagName !== 'SCRIPT' && el.tagName !== 'STYLE';
+        });
+
+        if (children.length === 0) {
+            inspectorTabs.classList.remove('visible');
+            return;
+        }
+
+        let contentCount = 0;
+        let designCount = 0;
+        children.forEach(function (el) {
+            const tab = classifyInspectorNode(el);
+            el.dataset.pbTab = tab;
+            if (tab === 'design') designCount++;
+            else contentCount++;
+        });
+
+        if (contentCount > 0 && designCount > 0) {
+            inspectorTabs.classList.add('visible');
+            applyInspectorTab(activeInspectorTab === 'design' ? 'design' : 'content');
+        } else {
+            inspectorTabs.classList.remove('visible');
+            children.forEach(function (el) { el.setAttribute('data-pb-hidden', '0'); });
+        }
+    }
+
+    if (inspectorTabs) {
+        inspectorTabs.addEventListener('click', function (e) {
+            const btn = e.target.closest('.pb-inspector-tab');
+            if (!btn) return;
+            applyInspectorTab(btn.dataset.tab);
+        });
+    }
+
     if (propPanel) {
         propPanel.addEventListener('click', function (e) {
             const header = e.target.closest('.responsive-spacing-group .spacing-header');
@@ -22475,6 +22561,16 @@ document.addEventListener('DOMContentLoaded', function() {
                 group.classList.toggle('pb-open');
             }
         });
+
+        let orgTimer = null;
+        const observer = new MutationObserver(function () {
+            clearTimeout(orgTimer);
+            orgTimer = setTimeout(function () {
+                activeInspectorTab = 'content';
+                organizeInspector();
+            }, 25);
+        });
+        observer.observe(propPanel, { childList: true });
     }
 })();
 </script>
