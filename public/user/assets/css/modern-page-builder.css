@@ -1010,10 +1010,132 @@ html[data-theme="dark"] .btn-close {
 
 #property-panel-content label,
 #property-panel-content .form-label {
-  display: inline-flex !important;
-  align-items: center;
-  gap: 5px;
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px;
+  width: 100%;
   flex-wrap: wrap;
+}
+
+#property-panel-content small,
+#property-panel-content .form-text {
+  display: block !important;
+  width: 100%;
+  margin-top: 5px !important;
+  margin-left: 0 !important;
+  color: var(--pb-panel-muted) !important;
+  font-size: 0.74rem !important;
+  line-height: 1.4 !important;
+}
+
+/* ==========================================================================
+   9. MODERN ELECTRIC INDIGO TOGGLE SWITCHES FOR ALL CHECKBOXES
+   ========================================================================== */
+
+#property-panel-content input[type="checkbox"],
+#pageSettingsTab input[type="checkbox"] {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  position: relative !important;
+  display: inline-block !important;
+  width: 38px !important;
+  min-width: 38px !important;
+  max-width: 38px !important;
+  height: 22px !important;
+  min-height: 22px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 999px !important;
+  background: #CBD5E1 !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.14) !important;
+  cursor: pointer !important;
+  flex-shrink: 0 !important;
+  vertical-align: middle !important;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+html[data-theme="dark"] #property-panel-content input[type="checkbox"],
+#pageSettingsTab input[type="checkbox"] {
+  background: rgba(148, 163, 184, 0.32) !important;
+}
+
+#property-panel-content input[type="checkbox"]::after,
+#pageSettingsTab input[type="checkbox"]::after {
+  content: '' !important;
+  position: absolute !important;
+  top: 3px !important;
+  left: 3px !important;
+  width: 16px !important;
+  height: 16px !important;
+  border-radius: 999px !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.3) !important;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+#property-panel-content input[type="checkbox"]:checked,
+#pageSettingsTab input[type="checkbox"]:checked {
+  background: #4F46E5 !important;
+  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2) !important;
+}
+
+html[data-theme="dark"] #property-panel-content input[type="checkbox"]:checked,
+html[data-theme="dark"] #pageSettingsTab input[type="checkbox"]:checked {
+  background: #6366F1 !important;
+}
+
+#property-panel-content input[type="checkbox"]:checked::after,
+#pageSettingsTab input[type="checkbox"]:checked::after {
+  transform: translateX(16px) !important;
+}
+
+#property-panel-content input[type="checkbox"]:focus-visible,
+#pageSettingsTab input[type="checkbox"]:focus-visible {
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.35) !important;
+}
+
+/* Crisp Horizontal Alignment for Labels Wrapping Checkboxes */
+#property-panel-content label:has(> input[type="checkbox"]),
+#pageSettingsTab label:has(> input[type="checkbox"]) {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  flex-wrap: nowrap !important;
+  cursor: pointer !important;
+  margin-bottom: 0 !important;
+  line-height: 1.35 !important;
+}
+
+#property-panel-content .form-group:has(> label > input[type="checkbox"]) > small,
+#property-panel-content .mb-3:has(> label > input[type="checkbox"]) > small,
+#pageSettingsTab .form-group:has(> label > input[type="checkbox"]) > small {
+  padding-left: 48px !important;
+  margin-top: 4px !important;
+}
+
+/* Bootstrap .form-check Checkboxes inside Inspector */
+#property-panel-content .form-check {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding-left: 0 !important;
+  margin-bottom: 8px !important;
+  min-height: 24px !important;
+}
+
+#property-panel-content .form-check .form-check-input {
+  float: none !important;
+  margin-left: 0 !important;
+  margin-top: 0 !important;
+}
+
+#property-panel-content .form-check .form-check-label {
+  margin-bottom: 0 !important;
+  cursor: pointer !important;
+  flex: 1 1 auto;
 }
 
 .pb-help-tip {
