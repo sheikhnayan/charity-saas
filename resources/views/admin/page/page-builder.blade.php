@@ -22552,7 +22552,165 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
+    // Contextual Plain-English Tooltips for Every Right Inspector Control
+    const TOOLTIP_RULES = [
+        { match: /^responsive margin$/i, tip: 'Controls the outer space around this element (pushes neighboring elements away). You can set different values for Desktop, Tablet, and Mobile.' },
+        { match: /^responsive padding$/i, tip: 'Controls the inner breathing room between this element\'s edges and its content. Can be customized per device.' },
+        { match: /^responsive border$/i, tip: 'Adds an outline around this element. Set thickness (Width), line style, color, and corner roundness (Radius).' },
+        { match: /^top$/i, tip: 'Space on the top edge (e.g., 16px, 2rem, or 0).' },
+        { match: /^right$/i, tip: 'Space on the right edge (e.g., 16px, auto, or 0).' },
+        { match: /^bottom$/i, tip: 'Space on the bottom edge (e.g., 24px, 2rem, or 0).' },
+        { match: /^left$/i, tip: 'Space on the left edge (e.g., 16px, auto, or 0).' },
+        { match: /^width$/i, tip: 'Sets how wide this element or border is (e.g., 1px for a border, or 100% / 600px for a container).' },
+        { match: /^height$/i, tip: 'Sets the vertical height (e.g., 400px, auto, or 60vh).' },
+        { match: /^style$/i, tip: 'Choose the line appearance (Solid, Dashed, Dotted, or None to hide the border).' },
+        { match: /^radius$|border radius/i, tip: 'Rounds the corners of this element (e.g., 8px for soft corners, 999px for a pill shape).' },
+        { match: /text align|alignment/i, tip: 'Aligns text and inline content horizontally (Left, Center, Right, or Justify).' },
+        { match: /background color|bg color/i, tip: 'Sets the solid fill color behind this section or element.' },
+        { match: /background image/i, tip: 'Sets a photo or graphic behind this section\'s content.' },
+        { match: /background size/i, tip: 'Controls how the background image scales ("Cover" fills the whole box cleanly; "Contain" shows the full image).' },
+        { match: /background position/i, tip: 'Controls which part of the background image stays centered when cropped.' },
+        { match: /overlay/i, tip: 'Adds a semi-transparent tint over the background image so text on top stays easy to read.' },
+        { match: /text color|font color|^color$/i, tip: 'Choose the color applied to this text, icon, or border.' },
+        { match: /font size/i, tip: 'Controls how large the text appears (e.g., 16px for body text, 32px for headings).' },
+        { match: /font family/i, tip: 'Changes the typeface used for this text.' },
+        { match: /font weight/i, tip: 'Controls how thin or bold the text looks (400 = Regular, 600 = Semi-bold, 700 = Bold).' },
+        { match: /line height/i, tip: 'Vertical spacing between lines of text (e.g., 1.5 makes paragraphs easier to read).' },
+        { match: /letter spacing/i, tip: 'Horizontal space between individual characters (e.g., 0.05em for uppercase labels).' },
+        { match: /full width/i, tip: 'Stretches this section edge-to-edge across the entire browser window instead of staying inside the page container.' },
+        { match: /column|layout/i, tip: 'Changes how many side-by-side columns this section is divided into.' },
+        { match: /gap|spacing/i, tip: 'Controls the space between items or columns inside this section.' },
+        { match: /link|url|href/i, tip: 'Web address visitors are sent to when they click this element (e.g., https://... or /donate).' },
+        { match: /target|new tab/i, tip: 'Choose whether clicking the link opens in the same tab or a brand new browser tab.' },
+        { match: /button text|cta text|label/i, tip: 'The clickable text displayed inside this button or field.' },
+        { match: /title|heading/i, tip: 'Main headline text displayed for this block.' },
+        { match: /subtitle|subheading/i, tip: 'Secondary supporting line shown under or above the main title.' },
+        { match: /description|content|body/i, tip: 'Main body copy or details shown inside this element.' },
+        { match: /image|photo|thumbnail|logo/i, tip: 'Upload or select the image displayed in this block.' },
+        { match: /alt text/i, tip: 'Short image description used for accessibility (screen readers) and SEO.' },
+        { match: /video/i, tip: 'Paste a YouTube, Vimeo, or direct MP4 video link to embed here.' },
+        { match: /icon/i, tip: 'Choose the visual icon shown alongside this feature or heading.' },
+        { match: /shadow/i, tip: 'Adds a soft drop shadow to lift this element visually off the page.' },
+        { match: /opacity/i, tip: 'Controls transparency from 0 (invisible) to 1 (fully solid).' },
+        { match: /z-index/i, tip: 'Controls stacking order when elements overlap (higher numbers appear in front).' },
+        { match: /custom css|css class/i, tip: 'Advanced: add custom CSS rules or class names to fine-tune styling.' },
+        { match: /autoplay|interval|speed/i, tip: 'Controls whether slides advance automatically and how fast they transition.' },
+        { match: /price|amount|goal|share|tier|minimum/i, tip: 'Sets the dollar amount, share count, or investment value shown to visitors.' },
+        { match: /website|category/i, tip: 'Choose which website or category data should be pulled into this dynamic block.' }
+    ];
+
+    function getTooltipForField(labelText, inputEl) {
+        const clean = (labelText || '').replace(/\s+/g, ' ').trim();
+        if (!clean) return '';
+        for (let i = 0; i < TOOLTIP_RULES.length; i++) {
+            if (TOOLTIP_RULES[i].match.test(clean)) {
+                return TOOLTIP_RULES[i].tip;
+            }
+        }
+        if (inputEl) {
+            const type = (inputEl.getAttribute('type') || inputEl.tagName || '').toLowerCase();
+            if (type === 'color') return 'Pick the color used for "' + clean + '" on this element.';
+            if (type === 'checkbox') return 'Toggle this option on or off to enable or disable "' + clean + '".';
+            if (type === 'select') return 'Choose an option to change how "' + clean + '" behaves or looks.';
+            if (type === 'file') return 'Upload a file or image from your computer for "' + clean + '".';
+            if (type === 'url') return 'Enter the web address (URL) for "' + clean + '".';
+            if (type === 'number') return 'Enter a numeric value to adjust "' + clean + '".';
+        }
+        return 'Updates "' + clean + '" on the currently selected element in real time.';
+    }
+
+    // Create single floating tooltip popover (never clipped by overflow containers)
+    let tipPop = document.getElementById('pbFloatingTooltip');
+    if (!tipPop) {
+        tipPop = document.createElement('div');
+        tipPop.id = 'pbFloatingTooltip';
+        document.body.appendChild(tipPop);
+    }
+
+    function showTip(anchor) {
+        const text = anchor.getAttribute('data-tip');
+        if (!text) return;
+        tipPop.textContent = text;
+        tipPop.classList.add('show');
+        const rect = anchor.getBoundingClientRect();
+        const popW = tipPop.offsetWidth || 240;
+        const popH = tipPop.offsetHeight || 48;
+        let left = rect.left + (rect.width / 2) - (popW / 2);
+        left = Math.max(10, Math.min(left, window.innerWidth - popW - 12));
+        let top = rect.top - popH - 8;
+        if (top < 10) top = rect.bottom + 8;
+        tipPop.style.left = left + 'px';
+        tipPop.style.top = top + 'px';
+    }
+
+    function hideTip() {
+        tipPop.classList.remove('show');
+    }
+
+    function injectInspectorTooltips() {
+        if (!propPanel) return;
+
+        // 1) Section headers (Responsive Margin, Padding, Border)
+        propPanel.querySelectorAll('.responsive-spacing-group .spacing-header').forEach(function (hdr) {
+            if (hdr.querySelector('.pb-help-tip')) return;
+            const text = (hdr.textContent || '').replace(/\s+/g, ' ').trim();
+            const tip = getTooltipForField(text, null);
+            if (!tip) return;
+            const badge = document.createElement('span');
+            badge.className = 'pb-help-tip';
+            badge.tabIndex = 0;
+            badge.textContent = '?';
+            badge.setAttribute('data-tip', tip);
+            badge.addEventListener('click', function (ev) { ev.stopPropagation(); });
+            hdr.appendChild(badge);
+        });
+
+        // 2) Every label + associated input inside Inspector
+        propPanel.querySelectorAll('label, .form-label').forEach(function (lbl) {
+            if (lbl.querySelector('.pb-help-tip')) return;
+            const rawText = (lbl.textContent || '').replace(/\s+/g, ' ').trim();
+            if (!rawText) return;
+            const container = lbl.parentElement;
+            const inputEl = container ? container.querySelector('input, select, textarea') : null;
+            const tip = getTooltipForField(rawText, inputEl);
+            if (!tip) return;
+
+            const badge = document.createElement('span');
+            badge.className = 'pb-help-tip';
+            badge.tabIndex = 0;
+            badge.textContent = '?';
+            badge.setAttribute('data-tip', tip);
+            badge.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); });
+            lbl.appendChild(badge);
+
+            if (inputEl && !inputEl.getAttribute('title')) {
+                inputEl.setAttribute('title', tip);
+            }
+        });
+    }
+
+    document.addEventListener('mouseenter', function (e) {
+        const badge = e.target && e.target.closest ? e.target.closest('.pb-help-tip') : null;
+        if (badge) showTip(badge);
+    }, true);
+
+    document.addEventListener('mouseleave', function (e) {
+        const badge = e.target && e.target.closest ? e.target.closest('.pb-help-tip') : null;
+        if (badge) hideTip();
+    }, true);
+
+    document.addEventListener('focusin', function (e) {
+        const badge = e.target && e.target.closest ? e.target.closest('.pb-help-tip') : null;
+        if (badge) showTip(badge);
+    });
+
+    document.addEventListener('focusout', function (e) {
+        const badge = e.target && e.target.closest ? e.target.closest('.pb-help-tip') : null;
+        if (badge) hideTip();
+    });
+
     if (propPanel) {
+        propPanel.addEventListener('scroll', hideTip);
         propPanel.addEventListener('click', function (e) {
             const header = e.target.closest('.responsive-spacing-group .spacing-header');
             if (!header) return;
@@ -22568,6 +22726,7 @@ document.addEventListener('DOMContentLoaded', function() {
             orgTimer = setTimeout(function () {
                 activeInspectorTab = 'content';
                 organizeInspector();
+                injectInspectorTooltips();
             }, 25);
         });
         observer.observe(propPanel, { childList: true });
