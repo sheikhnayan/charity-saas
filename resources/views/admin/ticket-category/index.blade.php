@@ -51,7 +51,7 @@
                                             @endif
                                         </td>
                                         <td>{{ $category->name }}</td>
-                                        <td>{{ $category->website->name }}</td>
+                                        <td>{{ $category->website?->name ?? 'N/A' }}</td>
                                         <td>{{ Str::limit($category->description, 50) }}</td>
                                         <td>
                                             <span class="badge bg-{{ $category->is_active ? 'success' : 'secondary' }}">

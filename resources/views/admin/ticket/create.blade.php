@@ -170,7 +170,7 @@
                         <select name="category_id" id="category" class="form-select">
                             <option value="">Select Category</option>
                             @foreach ($categories as $category)
-                            <option value="{{ $category->id }}" data-website="{{ $category->website_id }}">{{ $category->name }} ({{ $category->website->name }})</option>
+                            <option value="{{ $category->id }}" data-website="{{ $category->website_id }}">{{ $category->name }} ({{ $category->website?->name ?? 'N/A' }})</option>
                             @endforeach
                         </select>
                     </div>

@@ -36,7 +36,7 @@
                         @forelse ($data as $key => $item)
                             <tr>
                                 <td>{{ $key + 1 }}</td>
-                                <td>{{ $item->website->name }}</td>
+                                <td>{{ $item->website?->name ?? 'N/A' }}</td>
                                 <td>{{ $item->name }}</td>
                                 <td>{{ $item->category ? $item->category->name : 'No Category' }}</td>
                                 <td>

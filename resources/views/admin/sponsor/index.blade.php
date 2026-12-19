@@ -24,7 +24,7 @@
                         @forelse ($data as $key => $item)
                             <tr>
                                 <td>{{ $key + 1 }}</td>
-                                <td>{{ $item->website->name }}</td>
+                                <td>{{ $item->website?->name ?? 'N/A' }}</td>
                                 <td>{{ $item->name }}</td>
                                 <td>
                                     @if ($item->status == 1)

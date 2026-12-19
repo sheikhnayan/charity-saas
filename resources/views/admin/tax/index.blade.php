@@ -101,8 +101,8 @@
                                                 @foreach ($data as $key => $item)
                                                     <tr>
                                                         <td>{{ $key + 1 }}</td>
-                                                        <td>{{ $item->setting->website->name }}</td>
-                                                        <td>{{ $item->setting->website->domain }}</td>
+                                                        <td>{{ $item->setting?->website?->name ?? 'N/A' }}</td>
+                                                        <td>{{ $item->setting?->website?->domain ?? 'N/A' }}</td>
                                                         <td>
                                                             <a href="/admins/tax/show/{{ $item->id }}" class="btn btn-primary">Edit</a>
                                                         </td>

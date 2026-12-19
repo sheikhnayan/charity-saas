@@ -175,7 +175,7 @@
                             <option value="{{ $category->id }}" 
                                     data-website="{{ $category->website_id }}"
                                     {{ old('category_id', $data->category_id) == $category->id ? 'selected' : '' }}>
-                                {{ $category->name }} ({{ $category->website->name }})
+                                {{ $category->name }} ({{ $category->website?->name ?? 'N/A' }})
                             </option>
                             @endforeach
                         </select>
