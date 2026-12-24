@@ -911,27 +911,32 @@ html[data-theme="dark"] .pb-inspector-tab.active {
   padding: 8px 10px 12px !important;
 }
 
-#property-panel-content .responsive-spacing-group .spacing-grid {
+#property-panel-content .responsive-spacing-group .spacing-grid,
+#property-panel-content .responsive-spacing-group .border-grid {
   display: grid !important;
   grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   gap: 8px !important;
   width: 100% !important;
 }
 
-#property-panel-content .responsive-spacing-group .spacing-item {
+#property-panel-content .responsive-spacing-group .spacing-item,
+#property-panel-content .responsive-spacing-group .border-item {
   min-width: 0 !important;
   width: 100% !important;
   margin: 0 !important;
 }
 
-#property-panel-content .responsive-spacing-group .spacing-item label {
+#property-panel-content .responsive-spacing-group .spacing-item label,
+#property-panel-content .responsive-spacing-group .border-item label {
   font-size: 0.7rem !important;
   color: var(--pb-panel-muted) !important;
   margin-bottom: 3px !important;
 }
 
 #property-panel-content .responsive-spacing-group .spacing-item input,
-#property-panel-content .responsive-spacing-group .spacing-item select {
+#property-panel-content .responsive-spacing-group .spacing-item select,
+#property-panel-content .responsive-spacing-group .border-item input,
+#property-panel-content .responsive-spacing-group .border-item select {
   width: 100% !important;
   min-width: 0 !important;
   padding: 6px 8px !important;

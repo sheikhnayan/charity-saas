@@ -2518,7 +2518,7 @@ h5, .ql-header-5 {
                         padding: 0 !important;
                     }
                 }
-                        @if($hasVideoBackground)
+                        @if(!empty($hasVideoBackground))
                         #{{ $componentId }} .inner-section-video-layer {
                             position: absolute;
                             inset: 0;
@@ -3138,7 +3138,7 @@ Questions Count: {{ count($faqData['questions'] ?? []) }}
 
         @case('invest-cta')
            <div style="max-width: 100%; overflow: hidden; {{ $styleStr }}">
-               {!! $component['html'] !!}
+               {!! $component['html'] ?? '' !!}
            </div>
         @break
 
@@ -3179,7 +3179,7 @@ Questions Count: {{ count($faqData['questions'] ?? []) }}
                     error_log("INVESTMENT TIER FRONTEND DEBUG: Type={$backgroundType}, Image={$backgroundImage}, Style={$backgroundStyle}");
                 }
             @endphp
-            {!! $component['html'] !!}
+            {!! $component['html'] ?? '' !!}
         @break
 
         @case('feature-grid')
@@ -5740,7 +5740,7 @@ Extracted Video Data: {{ json_encode($videoData, JSON_PRETTY_PRINT) }}</pre>
                     }
                         }
 
-                        @if($hasVideoBackground)
+                        @if(!empty($hasVideoBackground))
                         #{{ $componentId }} .inner-section-video-layer {
                             position: absolute;
                             inset: 0;

@@ -2816,7 +2816,7 @@ button a:hover {
           <i class="bi bi-eye"></i> Preview
         </button>
 
-        <button class="pb-studio-btn pb-studio-btn-primary" onclick="saveBuilderState()">
+        <button class="pb-studio-btn pb-studio-btn-primary save-btn" onclick="saveBuilderState()">
           <i class="bi bi-check2-circle"></i> {{ $builderSaveLabel ?? 'Save Page' }}
         </button>
       </div>
