@@ -647,6 +647,38 @@ html.pb-right-hidden .app > .properties {
   color: var(--pb-accent);
 }
 
+.pb-quick-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 6px 14px;
+  border-bottom: 1px solid var(--pb-panel-border);
+  background: var(--pb-panel-bg);
+  flex-shrink: 0;
+}
+
+.pb-qa-btn {
+  flex: 1 1 0;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  border: 1px solid var(--pb-panel-border);
+  background: var(--pb-panel-surface);
+  color: var(--pb-panel-muted);
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.pb-qa-btn:hover {
+  background: var(--pb-accent-soft);
+  border-color: var(--pb-accent);
+  color: var(--pb-btn-primary);
+}
+
 /* Inspector Content / Design Mode Tabs */
 .pb-inspector-tabs {
   display: none;
@@ -1197,3 +1229,160 @@ html[data-theme="dark"] #pageSettingsTab input[type="checkbox"]:checked {
   transform: translateY(0);
 }
 
+
+/* ==========================================================================
+   10. VISUAL BOX-MODEL SPACING INSPECTOR & HEALTH CHECKER MODAL
+   ========================================================================== */
+
+.pb-box-model-card {
+  background: var(--pb-panel-surface);
+  border: 1px solid var(--pb-panel-border);
+  border-radius: 10px;
+  padding: 10px;
+  margin-bottom: 12px;
+}
+
+.pb-box-model-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--pb-panel-text);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.pb-box-model-badge {
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--pb-accent-soft);
+  color: var(--pb-accent);
+  text-transform: capitalize;
+}
+
+.pb-bm-margin {
+  position: relative;
+  border: 1.5px dashed rgba(99, 102, 241, 0.55);
+  background: rgba(99, 102, 241, 0.06);
+  border-radius: 8px;
+  padding: 24px 36px;
+}
+
+.pb-bm-padding {
+  position: relative;
+  border: 1.5px solid rgba(16, 185, 129, 0.55);
+  background: rgba(16, 185, 129, 0.07);
+  border-radius: 6px;
+  padding: 22px 34px;
+}
+
+.pb-bm-core {
+  background: var(--pb-panel-bg);
+  border: 1px solid var(--pb-panel-border);
+  border-radius: 5px;
+  padding: 8px 6px;
+  text-align: center;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--pb-panel-muted);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.pb-bm-tag {
+  position: absolute;
+  top: 3px;
+  left: 6px;
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+.pb-bm-margin > .pb-bm-tag { color: #6366F1; }
+.pb-bm-padding > .pb-bm-tag { color: #059669; }
+
+.pb-bm-in {
+  position: absolute;
+  width: 34px !important;
+  min-width: 34px !important;
+  height: 20px !important;
+  padding: 0 2px !important;
+  font-size: 0.66rem !important;
+  font-weight: 700 !important;
+  text-align: center !important;
+  border-radius: 4px !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  color: var(--pb-panel-text) !important;
+  outline: none !important;
+}
+
+.pb-bm-in:hover,
+.pb-bm-in:focus {
+  background: var(--pb-panel-bg) !important;
+  border-color: var(--pb-accent) !important;
+}
+
+.pb-bm-in[data-side="top"]    { top: 2px; left: 50%; transform: translateX(-50%); }
+.pb-bm-in[data-side="bottom"] { bottom: 2px; left: 50%; transform: translateX(-50%); }
+.pb-bm-in[data-side="left"]   { left: 2px; top: 50%; transform: translateY(-50%); }
+.pb-bm-in[data-side="right"]  { right: 2px; top: 50%; transform: translateY(-50%); }
+
+/* Health Checker Modal */
+.pb-audit-score-wrap {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--pb-panel-surface);
+  border: 1px solid var(--pb-panel-border);
+  margin-bottom: 14px;
+}
+
+.pb-audit-ring {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1.15rem;
+  flex-shrink: 0;
+  border: 3px solid currentColor;
+}
+
+.pb-audit-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--pb-panel-border);
+  background: var(--pb-panel-bg);
+  margin-bottom: 8px;
+}
+
+.pb-audit-pill {
+  display: inline-block;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 2px 7px;
+  border-radius: 999px;
+  margin-right: 6px;
+}
+
+.pb-audit-pill.pass { background: rgba(5, 150, 105, 0.14); color: #059669; }
+.pb-audit-pill.warn { background: rgba(217, 119, 6, 0.14); color: #D97706; }
+.pb-audit-pill.fail { background: rgba(220, 38, 38, 0.14); color: #DC2626; }

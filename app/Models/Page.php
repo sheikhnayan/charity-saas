@@ -15,6 +15,8 @@ class Page extends Model
         'template_name',
         'name',
         'state',
+        'draft_state',
+        'published_at',
         'status',
         'position',
         'meta_title',
@@ -30,6 +32,8 @@ class Page extends Model
 
     protected $casts = [
         'state' => 'array',
+        'draft_state' => 'array',
+        'published_at' => 'datetime',
         'is_template' => 'boolean',
         'is_main_site' => 'boolean',
         'is_homepage' => 'boolean',
@@ -50,6 +54,11 @@ class Page extends Model
     public function template()
     {
         return $this->belongsTo(PageTemplate::class, 'template_id');
+    }
+
+    public function revisions()
+    {
+        return $this->hasMany(PageRevision::class)->latest();
     }
     
     /**

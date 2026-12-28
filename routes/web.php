@@ -1249,6 +1249,12 @@ Route::group(['prefix' => 'admins', 'middleware' => ['auth',admin::class]], func
         Route::get('/load/{id}', [PageBuilderController::class, 'load'
         ])->name('admin.page.load');
 
+        Route::get('/revisions/{id}', [PageBuilderController::class, 'revisions'
+        ])->name('admin.page.revisions');
+
+        Route::post('/revisions/{id}/restore/{revisionId}', [PageBuilderController::class, 'restoreRevision'
+        ])->name('admin.page.revisions.restore');
+
         // Component properties routes
         Route::get('/component-properties/{component}', [
             PageBuilderController::class, 'componentProperties'

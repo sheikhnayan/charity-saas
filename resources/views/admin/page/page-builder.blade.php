@@ -2804,6 +2804,14 @@ button a:hover {
         </div>
         @endif
 
+        <button class="pb-studio-btn pb-icon-only" id="pbAuditBtn" type="button" title="Pre-Publish Health Check">
+          <i class="bi bi-shield-check"></i>
+        </button>
+
+        <button class="pb-studio-btn pb-icon-only" id="pbHistoryBtn" type="button" title="Revision History">
+          <i class="bi bi-clock-history"></i>
+        </button>
+
         <button class="pb-studio-btn pb-icon-only active" id="pbToggleRight" type="button" title="Toggle Inspector Panel">
           <i class="bi bi-layout-sidebar-reverse"></i>
         </button>
@@ -2816,8 +2824,14 @@ button a:hover {
           <i class="bi bi-eye"></i> Preview
         </button>
 
-        <button class="pb-studio-btn pb-studio-btn-primary save-btn" onclick="saveBuilderState()">
-          <i class="bi bi-check2-circle"></i> {{ $builderSaveLabel ?? 'Save Page' }}
+        @if(empty($builderMode))
+        <button class="pb-studio-btn" id="pbSaveDraftBtn" type="button" onclick="saveBuilderState('draft')" title="Save as unpublished draft (does not change live page)">
+          <i class="bi bi-file-earmark-text"></i> Save Draft
+        </button>
+        @endif
+
+        <button class="pb-studio-btn pb-studio-btn-primary save-btn" onclick="saveBuilderState('publish')">
+          <i class="bi bi-check2-circle"></i> {{ $builderSaveLabel ?? 'Publish' }}
         </button>
       </div>
     </div>
@@ -2851,6 +2865,16 @@ button a:hover {
                 <h3><i class="bi bi-collection"></i> Elements</h3>
                 <div class="component-list">
                 <div class="component-item" draggable="true" data-type="inner-section"><i class="fas fa-layer-group me-2"></i>Inner Section</div>
+                <div class="component-item" draggable="true" data-type="hero-preset"><i class="fas fa-rocket me-2"></i>Hero Banner</div>
+                <div class="component-item" draggable="true" data-type="bento-grid"><i class="fas fa-th-large me-2"></i>Bento Grid</div>
+                <div class="component-item" draggable="true" data-type="trust-bar"><i class="fas fa-award me-2"></i>Trust Bar / Logos</div>
+                <div class="component-item" draggable="true" data-type="roi-calculator"><i class="fas fa-calculator me-2"></i>ROI Calculator</div>
+                <div class="component-item" draggable="true" data-type="offering-summary"><i class="fas fa-chart-pie me-2"></i>Offering Summary</div>
+                <div class="component-item" draggable="true" data-type="pricing-table"><i class="fas fa-tags me-2"></i>Pricing / Tiers</div>
+                <div class="component-item" draggable="true" data-type="sticky-cta"><i class="fas fa-thumbtack me-2"></i>Sticky CTA Bar</div>
+                <div class="component-item" draggable="true" data-type="testimonials"><i class="fas fa-quote-left me-2"></i>Testimonials</div>
+                <div class="component-item" draggable="true" data-type="activity-ticker"><i class="fas fa-bolt me-2"></i>Live Activity Ticker</div>
+                <div class="component-item" draggable="true" data-type="pitch-deck"><i class="fas fa-file-pdf me-2"></i>Pitch Deck / Docs</div>
                 @if(($builderMode ?? null) === 'header')
                 <div class="component-item" draggable="true" data-type="header-contact-topbar"><i class="fas fa-address-card me-2"></i>Header Contact Topbar</div>
                 <div class="component-item" draggable="true" data-type="header-nav"><i class="fas fa-bars me-2"></i>Header Navigation</div>
@@ -3000,6 +3024,38 @@ button a:hover {
                         </script>
                     </div>
                     
+                    <div class="form-group" style="margin-top: 14px;">
+                        <label style="margin-bottom: 8px; display: block;"><i class="bi bi-palette2 me-1"></i> Global Theme Tokens</label>
+                        <small class="text-muted" style="display: block; margin-bottom: 10px;">Shared brand variables inherited by modern components on this page.</small>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                            <div>
+                                <label style="font-size: 0.72rem;">Primary Color</label>
+                                <input type="color" id="pbTokenPrimary" value="#4F46E5" onchange="window.applyPageThemeTokens && window.applyPageThemeTokens()">
+                            </div>
+                            <div>
+                                <label style="font-size: 0.72rem;">Accent Color</label>
+                                <input type="color" id="pbTokenAccent" value="#6366F1" onchange="window.applyPageThemeTokens && window.applyPageThemeTokens()">
+                            </div>
+                            <div>
+                                <label style="font-size: 0.72rem;">Surface Color</label>
+                                <input type="color" id="pbTokenSurface" value="#FFFFFF" onchange="window.applyPageThemeTokens && window.applyPageThemeTokens()">
+                            </div>
+                            <div>
+                                <label style="font-size: 0.72rem;">Text Color</label>
+                                <input type="color" id="pbTokenText" value="#111827" onchange="window.applyPageThemeTokens && window.applyPageThemeTokens()">
+                            </div>
+                        </div>
+                        <div style="margin-top: 8px;">
+                            <label style="font-size: 0.72rem;">Card Radius</label>
+                            <select id="pbTokenRadius" class="form-select form-select-sm" onchange="window.applyPageThemeTokens && window.applyPageThemeTokens()">
+                                <option value="6px">Sharp (6px)</option>
+                                <option value="12px" selected>Modern (12px)</option>
+                                <option value="18px">Soft (18px)</option>
+                                <option value="24px">Pill-Card (24px)</option>
+                            </select>
+                        </div>
+                    </div>
+
                     <div class="form-group" style="margin-top: 20px;">
                         <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
                             <input type="checkbox" id="showInMenu" name="show_in_menu" value="1" {{ $data->show_in_menu ? 'checked' : '' }} style="width: 20px; height: 20px; cursor: pointer;">
@@ -5860,6 +5916,19 @@ break;
             content.style.fontSize = '20px';
             content.style.fontWeight = 'bold';
             content._componentType = 'section-title';
+        break;
+
+        case 'hero-preset':
+        case 'bento-grid':
+        case 'trust-bar':
+        case 'roi-calculator':
+        case 'offering-summary':
+        case 'pricing-table':
+        case 'sticky-cta':
+        case 'testimonials':
+        case 'activity-ticker':
+        case 'pitch-deck':
+            content = window.PBModernComponents ? window.PBModernComponents.createContent(type) : document.createElement('div');
         break;
 
         case 'divider':
@@ -9352,10 +9421,43 @@ break;
                         <option value="5" ${innerSectionData.columns === 5 ? 'selected' : ''}>5 Columns</option>
                         <option value="6" ${innerSectionData.columns === 6 ? 'selected' : ''}>6 Columns</option>
                     </select>
-                    <small class="text-muted">Responsive breakpoints:</small>
-                    <small class="text-muted">• Desktop (lg): Full columns</small>
-                    <small class="text-muted">• Tablet (md): 2 columns max</small>
-                    <small class="text-muted">• Mobile (sm): 1 column stacked</small>
+                    <small class="text-muted">Default columns on desktop; customize exact per-device columns below:</small>
+                </div>
+                <div class="form-group">
+                    <label>Custom Grid Columns (Desktop / Tablet / Mobile)</label>
+                    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 4px;">
+                        <div>
+                            <small class="text-muted" style="font-size: 0.68rem;">Desktop</small>
+                            <select onchange="updateInnerSectionField(this.value ? parseInt(this.value) : '', 'desktopColumns')">
+                                <option value="" ${!innerSectionData.desktopColumns ? 'selected' : ''}>Auto</option>
+                                <option value="1" ${innerSectionData.desktopColumns == 1 ? 'selected' : ''}>1</option>
+                                <option value="2" ${innerSectionData.desktopColumns == 2 ? 'selected' : ''}>2</option>
+                                <option value="3" ${innerSectionData.desktopColumns == 3 ? 'selected' : ''}>3</option>
+                                <option value="4" ${innerSectionData.desktopColumns == 4 ? 'selected' : ''}>4</option>
+                                <option value="5" ${innerSectionData.desktopColumns == 5 ? 'selected' : ''}>5</option>
+                                <option value="6" ${innerSectionData.desktopColumns == 6 ? 'selected' : ''}>6</option>
+                            </select>
+                        </div>
+                        <div>
+                            <small class="text-muted" style="font-size: 0.68rem;">Tablet</small>
+                            <select onchange="updateInnerSectionField(this.value ? parseInt(this.value) : '', 'tabletColumns')">
+                                <option value="" ${!innerSectionData.tabletColumns ? 'selected' : ''}>Auto</option>
+                                <option value="1" ${innerSectionData.tabletColumns == 1 ? 'selected' : ''}>1</option>
+                                <option value="2" ${innerSectionData.tabletColumns == 2 ? 'selected' : ''}>2</option>
+                                <option value="3" ${innerSectionData.tabletColumns == 3 ? 'selected' : ''}>3</option>
+                                <option value="4" ${innerSectionData.tabletColumns == 4 ? 'selected' : ''}>4</option>
+                            </select>
+                        </div>
+                        <div>
+                            <small class="text-muted" style="font-size: 0.68rem;">Mobile</small>
+                            <select onchange="updateInnerSectionField(this.value ? parseInt(this.value) : '', 'mobileColumns')">
+                                <option value="" ${!innerSectionData.mobileColumns ? 'selected' : ''}>Auto</option>
+                                <option value="1" ${innerSectionData.mobileColumns == 1 ? 'selected' : ''}>1</option>
+                                <option value="2" ${innerSectionData.mobileColumns == 2 ? 'selected' : ''}>2</option>
+                                <option value="3" ${innerSectionData.mobileColumns == 3 ? 'selected' : ''}>3</option>
+                            </select>
+                        </div>
+                    </div>
                 </div>
                 <div class="form-group">
                     <label>Column Gap</label>
@@ -9630,6 +9732,19 @@ break;
                 <small class="text-muted">💡 Use the formatting toolbar above to style your section title with headings (H1-H5), fonts, colors, and more.</small>
                 </div>
             `;
+            break;
+
+            case 'hero-preset':
+            case 'bento-grid':
+            case 'trust-bar':
+            case 'roi-calculator':
+            case 'offering-summary':
+            case 'pricing-table':
+            case 'sticky-cta':
+            case 'testimonials':
+            case 'activity-ticker':
+            case 'pitch-deck':
+            specificControls = window.PBModernComponents ? window.PBModernComponents.buildInspector(type, content) : '';
             break;
 
             case 'divider':
@@ -12049,7 +12164,7 @@ break;
                 field.removeEventListener('change', handlePropertyChange);
                 
                 // Add event listeners based on field type
-                if (field.type === 'color' || field.type === 'text' || field.type === 'number') {
+                if (field.type === 'color' || field.type === 'text' || field.type === 'number' || field.tagName === 'TEXTAREA') {
                     field.addEventListener('input', handlePropertyChange);
                 } else {
                     field.addEventListener('change', handlePropertyChange);
@@ -17010,6 +17125,19 @@ function applyResponsiveStyles() {
             console.log('Final serialized video data:', data.videoData);
             console.log('=== END VIDEO SERIALIZATION ===');
             break;
+          case 'hero-preset':
+          case 'bento-grid':
+          case 'trust-bar':
+          case 'roi-calculator':
+          case 'offering-summary':
+          case 'pricing-table':
+          case 'sticky-cta':
+          case 'testimonials':
+          case 'activity-ticker':
+          case 'pitch-deck':
+            data.modernData = window.PBModernComponents ? window.PBModernComponents.serialize(content) : {};
+            break;
+
           case 'divider':
             // Save to both style (for backward compatibility) and properties (for front-end)
             data.style = Object.assign({}, data.style, { 
@@ -17576,7 +17704,8 @@ function applyResponsiveStyles() {
       return {
         components: componentsData,
         pageSettings: {
-          backgroundColor: page.style.backgroundColor || '#ffffff'
+          backgroundColor: page.style.backgroundColor || '#ffffff',
+          themeTokens: typeof window.getPageThemeTokens === 'function' ? window.getPageThemeTokens() : {}
         }
       };
     }
@@ -17604,6 +17733,9 @@ function applyResponsiveStyles() {
         if (colorInput) {
           colorInput.value = pageSettings.backgroundColor;
         }
+      }
+      if (pageSettings.themeTokens && typeof window.applyPageThemeTokens === 'function') {
+        window.applyPageThemeTokens(pageSettings.themeTokens);
       }
       
       components.forEach((data, idx) => {
@@ -18192,6 +18324,21 @@ function applyResponsiveStyles() {
                 if (data.style) Object.assign(actualContent.style, data.style);
                 if (data.wrapperStyle) Object.assign(actualComponent.style, data.wrapperStyle);
                 if (data.responsiveStyles) actualContent._responsiveStyles = data.responsiveStyles;
+                break;
+
+            case 'hero-preset':
+            case 'bento-grid':
+            case 'trust-bar':
+            case 'roi-calculator':
+            case 'offering-summary':
+            case 'pricing-table':
+            case 'sticky-cta':
+            case 'testimonials':
+            case 'activity-ticker':
+            case 'pitch-deck':
+                if (window.PBModernComponents && data.modernData) {
+                  window.PBModernComponents.hydrate(actualContent, data.type, data.modernData);
+                }
                 break;
 
             case 'divider':
@@ -18901,6 +19048,21 @@ function applyResponsiveStyles() {
             if (data.wrapperStyle) Object.assign(component.style, data.wrapperStyle);
             if (data.responsiveStyles) content._responsiveStyles = data.responsiveStyles;
             break;
+          case 'hero-preset':
+          case 'bento-grid':
+          case 'trust-bar':
+          case 'roi-calculator':
+          case 'offering-summary':
+          case 'pricing-table':
+          case 'sticky-cta':
+          case 'testimonials':
+          case 'activity-ticker':
+          case 'pitch-deck':
+            if (window.PBModernComponents && data.modernData) {
+              window.PBModernComponents.hydrate(content, data.type, data.modernData);
+            }
+            break;
+
           case 'divider':
             if (data.style) {
               content.style.height = data.style.height;
@@ -19911,18 +20073,21 @@ function applyResponsiveStyles() {
       }, 100);
     }
 
-    function saveBuilderState() {
+    function saveBuilderState(mode) {
+            const saveMode = (mode === 'draft') ? 'draft' : 'publish';
             if (window.builderSaveInProgress) {
                 console.log('[saveBuilderState] Save already in progress, skipping duplicate call');
                 return;
             }
 
-      console.log('=== SAVE BUILDER STATE CALLED ===');
+      console.log('=== SAVE BUILDER STATE CALLED ===', saveMode);
       id = document.getElementById('page_id').value;
       console.log('Page ID:', id);
 
       // Show loading state
-      const saveButton = document.querySelector('.save-btn');
+      const saveButton = (saveMode === 'draft' && document.getElementById('pbSaveDraftBtn'))
+        ? document.getElementById('pbSaveDraftBtn')
+        : document.querySelector('.save-btn');
             if (!saveButton) {
                 console.error('[saveBuilderState] Save button not found');
                 return;
@@ -20010,6 +20175,7 @@ function applyResponsiveStyles() {
         headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content') },
         body: JSON.stringify({ 
           state: state,
+          mode: saveMode,
           show_in_menu: showInMenu,
           enable_confetti: enableConfetti,
           background_color: backgroundColor
@@ -20022,7 +20188,11 @@ function applyResponsiveStyles() {
       .then(data => { 
         console.log('Save response data:', data);
         if (data.success !== false) {
-          showSuccessNotification('Page Saved Successfully!', 'All your changes have been saved and are now live.');
+          if (saveMode === 'draft') {
+            showSuccessNotification('Draft Saved!', 'Your unpublished draft has been saved safely.');
+          } else {
+            showSuccessNotification('Page Published!', 'All your changes have been saved and are now live.');
+          }
         } else {
           showErrorNotification('Save Failed', data.message || 'An error occurred while saving the page.');
         }
@@ -22733,5 +22903,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 })();
 </script>
+<script src="{{ asset('user/assets/js/modern-page-builder-components.js') }}?v={{ filemtime(public_path('user/assets/js/modern-page-builder-components.js')) }}"></script>
+<script src="{{ asset('user/assets/js/modern-page-builder-pro.js') }}?v={{ filemtime(public_path('user/assets/js/modern-page-builder-pro.js')) }}"></script>
 </body>
 </html>

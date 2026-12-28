@@ -409,7 +409,7 @@ $state = $data && $data->state ? (is_string($data->state) ? json_decode($data->s
                             if (is_array($columnComponents)) {
                                 foreach ($columnComponents as $nestedIndex => $nestedComponent) {
                                     if (isset($nestedComponent['responsiveStyles'])) {
-                                        $nestedId = "nested-{$columnIndex}-{$nestedIndex}";
+                                        $nestedId = "nested-{$index}-{$columnIndex}-{$nestedIndex}";
                                         $css .= generateComponentResponsiveCSS($nestedId, $nestedComponent['responsiveStyles']);
                                     }
                                 }
@@ -478,6 +478,17 @@ $state = $data && $data->state ? (is_string($data->state) ? json_decode($data->s
         }
         
         echo generateResponsiveStyles($state);
+
+        // Emit Global Site Design Tokens saved in pageSettings.themeTokens
+        $themeTokens = is_array($state) && isset($state['pageSettings']['themeTokens']) && is_array($state['pageSettings']['themeTokens'])
+            ? $state['pageSettings']['themeTokens']
+            : [];
+        $tokPrimary = !empty($themeTokens['primary']) ? $themeTokens['primary'] : (!empty($setting->brand_color) ? $setting->brand_color : '#4F46E5');
+        $tokAccent  = !empty($themeTokens['accent'])  ? $themeTokens['accent']  : '#6366F1';
+        $tokSurface = !empty($themeTokens['surface']) ? $themeTokens['surface'] : '#FFFFFF';
+        $tokText    = !empty($themeTokens['text'])    ? $themeTokens['text']    : '#111827';
+        $tokRadius  = !empty($themeTokens['radius'])  ? $themeTokens['radius']  : '12px';
+        echo "\n:root { --site-primary: {$tokPrimary}; --site-accent: {$tokAccent}; --site-surface: {$tokSurface}; --site-text: {$tokText}; --site-radius: {$tokRadius}; }\n";
     @endphp
 </style>
 </head>
@@ -1071,28 +1082,62 @@ $state = $data && $data->state ? (is_string($data->state) ? json_decode($data->s
 
 @case('whos-coming')
     @php
-        // Build wrapper style (for margin, etc.)
         $wrapperStyle = '';
         foreach (($data['wrapperStyle'] ?? []) as $k => $v) {
             if ($v) $wrapperStyle .= strtolower(preg_replace('/([A-Z])/', '-$1', $k)) . ":$v;";
         }
-        // Build inner style (for color, background, padding, etc.)
         $innerStyle = '';
         foreach (($data['style'] ?? []) as $k => $v) {
             if ($v) $innerStyle .= strtolower(preg_replace('/([A-Z])/', '-$1', $k)) . ":$v;";
         }
-        $people = $data['whosComingData'] ?? [];
+        $people = is_array($data['whosComingData'] ?? null) ? array_values(array_filter($data['whosComingData'])) : [];
+        $isPlaceholder = empty($people) || $people === ['Person A', 'Person B'] || $people === ['Person A', 'Person B', 'Person C'];
+        if ($isPlaceholder && isset($check->id)) {
+            try {
+                $dbNames = \App\Models\Donation::where('website_id', $check->id)
+                    ->whereNotNull('first_name')
+                    ->latest()
+                    ->take(24)
+                    ->get()
+                    ->map(fn($d) => trim(($d->first_name ?? '') . ' ' . ($d->last_name ?? '')))
+                    ->filter()
+                    ->unique()
+                    ->values()
+                    ->all();
+                if (empty($dbNames)) {
+                    $dbNames = \App\Models\User::where('website_id', $check->id)
+                        ->whereNotNull('name')
+                        ->latest()
+                        ->take(24)
+                        ->pluck('name')
+                        ->filter()
+                        ->unique()
+                        ->values()
+                        ->all();
+                }
+                if (!empty($dbNames)) {
+                    $people = $dbNames;
+                }
+            } catch (\Throwable $e) {
+                // Keep fallback list on any DB error
+            }
+        }
     @endphp
     <div class="whos-coming-component mb-3" style="{{ $wrapperStyle }}">
-        <div class="whos-coming-list p-4" style="{{ $innerStyle }}">
-            {{-- <h4 class="mb-3" style="font-weight:bold;">Who's Coming</h4> --}}
-            <ol class="mb-0" style="list-style: disc;">
-                @foreach($people as $person)
-                    <li class="mb-2" style="font-size:1.1em;">
-                        {{ $person }}
-                    </li>
-                @endforeach
-            </ol>
+        <div class="whos-coming-list p-4" style="border-radius:var(--site-radius, 12px);{{ $innerStyle }}">
+            <h4 class="mb-3" style="font-weight:700;">Who's Coming</h4>
+            @if(!empty($people))
+                <div style="display:flex;flex-wrap:wrap;gap:10px;">
+                    @foreach($people as $person)
+                        <span style="display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:rgba(99,102,241,0.08);border:1px solid rgba(99,102,241,0.18);font-size:0.95rem;font-weight:500;">
+                            <i class="fas fa-user-check" style="opacity:0.75;font-size:0.85em;"></i>
+                            {{ $person }}
+                        </span>
+                    @endforeach
+                </div>
+            @else
+                <p class="mb-0" style="opacity:0.75;">Be the first to join this event!</p>
+            @endif
         </div>
     </div>
 @break
@@ -1868,88 +1913,81 @@ $state = $data && $data->state ? (is_string($data->state) ? json_decode($data->s
                                         </div>
                                     @break
                                @case('event-information')
-    @if(isset($data['eventInfoData']))
-        @php
-            $info = $data['eventInfoData'];
-            // Get color from style array
-            $color = '#3B82F6'; // default fallback
-            if (!empty($data['style']['color'])) {
-                $color = $data['style']['color'];
+    @php
+        $info = is_array($data['eventInfoData'] ?? null) ? $data['eventInfoData'] : [];
+        $eventDate = !empty($info['date']) ? $info['date'] : 'Date TBA';
+        $eventAddress = !empty($info['address']) ? $info['address'] : 'Location TBA';
+        $eventTime = !empty($info['time']) ? $info['time'] : 'Time TBA';
+        $mapEmbed = $info['mapEmbed'] ?? '';
+        $showMap = filter_var($info['showMap'] ?? false, FILTER_VALIDATE_BOOLEAN) && !empty($mapEmbed);
+        $mapPosition = $info['mapPosition'] ?? 'down';
+
+        $color = !empty($data['style']['color']) ? $data['style']['color'] : '#3B82F6';
+        $wrapperStyle = '';
+        $backgroundColor = '';
+        foreach (($data['wrapperStyle'] ?? []) as $k => $v) {
+            if ($v) $wrapperStyle .= strtolower(preg_replace('/([A-Z])/', '-$1', $k)) . ":$v;";
+        }
+        foreach (($data['style'] ?? []) as $k => $v) {
+            if ($v) {
+                $cssKey = strtolower(preg_replace('/([A-Z])/', '-$1', $k));
+                if ($cssKey === 'background-color') $backgroundColor = $v;
             }
-            // Build wrapper style if needed
-            $wrapperStyle = '';
-            $backgroundColor = '';
-            foreach (($data['wrapperStyle'] ?? []) as $k => $v) {
-                if ($v) $wrapperStyle .= strtolower(preg_replace('/([A-Z])/', '-$1', $k)) . ":$v;";
-            }
-            foreach (($data['style'] ?? []) as $k => $v) {
-                if ($v) {
-                    $cssKey = strtolower(preg_replace('/([A-Z])/', '-$1', $k));
-                    if ($cssKey === 'background-color') $backgroundColor = $v;
-                }
-            }
-            // Ensure background color is applied to the wrapper
-            if ($backgroundColor) {
-                $wrapperStyle .= 'background-color:' . $backgroundColor . ';';
-            }
-        @endphp
-        <div class="event-information" style="padding:20px 16px;border-radius:8px;margin-bottom:24px;{{ $wrapperStyle }}">
-            <div class="icons">
-                <div class="row gy-3 gy-md-4 row-cols-1 flex-column">
-                    <div class="col">
-                        <div class="row gy-3 justify-content-center text-center text-">
-                            <div class="col-md-4 col-xl-2">
-                                <div class="bg- py-3 rounded h-100 d-flex flex-column justify-content-center align-items-center">
-                                    <i class="fa-solid fa-calendar-days fa-fw fs-3 mb-3" aria-hidden="true" style="color:{{ $color }} !important"></i>
-                                    <h4 class="fs-1.5 fw-light mb-1" style="color:{{ $color }}">When</h4>
-                                    <p class="fs-.75 opacity-75 fw-light" style="color:{{ $color }}">{{ $info['date'] }}</p>
-                                </div>
-                            </div>
-                            <div class="col-md-4 col-xl-3">
-                                <div class="bg- py-3 rounded h-100 d-flex flex-column justify-content-center align-items-center">
-                                    <i class="fa-solid fa-signs-post fa-fw fs-3 mb-3" aria-hidden="true" style="color:{{ $color }} !important"></i>
-                                    <h4 class="fs-1.5 fw-light mb-1" style="color:{{ $color }}">Where</h4>
-                                    <p class="fs-.75 opacity-75 fw-light" style="color:{{ $color }}">{{ $info['address'] }}</p>
-                                </div>
-                            </div>
-                            <div class="col-md-4 col-xl-2">
-                                <div class="bg- py-3 rounded h-100 d-flex flex-column justify-content-center align-items-center">
-                                    <i class="fa-solid fa-clock fa-fw fs-3 mb-3" aria-hidden="true" style="color:{{ $color }} !important"></i>
-                                    <h4 class="fs-1.5 fw-light mb-1" style="color:{{ $color }}">Time</h4>
-                                    <p class="fs-.75 opacity-75 fw-light" style="color:{{ $color }}">{{ $info['time'] }} PST</p>
-                                </div>
-                            </div>
+        }
+        if ($backgroundColor) {
+            $wrapperStyle .= 'background-color:' . $backgroundColor . ';';
+        }
+        $isSideMap = $showMap && in_array($mapPosition, ['left', 'right'], true);
+    @endphp
+    <div class="event-information" style="padding:20px 16px;border-radius:var(--site-radius, 8px);margin-bottom:24px;{{ $wrapperStyle }}">
+        @if($showMap && $mapPosition === 'up')
+            <div class="event-map" style="margin:0 0 16px 0;">
+                <iframe class="map rounded border" style="height:300px;width:100%;border:0;" src="{{ $mapEmbed }}" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+            </div>
+        @endif
+        <div style="{{ $isSideMap ? 'display:flex;flex-wrap:wrap;gap:24px;align-items:center;' : '' }}">
+            @if($showMap && $mapPosition === 'left')
+                <div style="flex:1 1 300px;">
+                    <iframe class="map rounded border" style="height:300px;width:100%;border:0;" src="{{ $mapEmbed }}" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                </div>
+            @endif
+            <div class="icons" style="{{ $isSideMap ? 'flex:1 1 300px;' : 'width:100%;' }}">
+                <div class="row gy-3 justify-content-center text-center">
+                    <div class="col-12 col-md-4">
+                        <div class="py-3 px-2 rounded h-100 d-flex flex-column justify-content-center align-items-center">
+                            <i class="fa-solid fa-calendar-days fa-fw fs-3 mb-2" aria-hidden="true" style="color:{{ $color }} !important"></i>
+                            <h4 class="fs-5 fw-semibold mb-1" style="color:{{ $color }}">When</h4>
+                            <p class="mb-0 opacity-75" style="color:{{ $color }}">{{ $eventDate }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <div class="py-3 px-2 rounded h-100 d-flex flex-column justify-content-center align-items-center">
+                            <i class="fa-solid fa-signs-post fa-fw fs-3 mb-2" aria-hidden="true" style="color:{{ $color }} !important"></i>
+                            <h4 class="fs-5 fw-semibold mb-1" style="color:{{ $color }}">Where</h4>
+                            <p class="mb-0 opacity-75" style="color:{{ $color }}">{{ $eventAddress }}</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <div class="py-3 px-2 rounded h-100 d-flex flex-column justify-content-center align-items-center">
+                            <i class="fa-solid fa-clock fa-fw fs-3 mb-2" aria-hidden="true" style="color:{{ $color }} !important"></i>
+                            <h4 class="fs-5 fw-semibold mb-1" style="color:{{ $color }}">Time</h4>
+                            <p class="mb-0 opacity-75" style="color:{{ $color }}">{{ $eventTime }}</p>
                         </div>
                     </div>
                 </div>
             </div>
+            @if($showMap && $mapPosition === 'right')
+                <div style="flex:1 1 300px;">
+                    <iframe class="map rounded border" style="height:300px;width:100%;border:0;" src="{{ $mapEmbed }}" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                </div>
+            @endif
         </div>
-        <script>
-            content = document.querySelector('.event-information');
-            const mapEmbed = "{{ $info['mapEmbed'] ?? '' }}";
-            const showMap = "{{ $data['eventInfoData']['showMap'] }}";
-            const mapPosition = "{{ $info['mapPosition'] ?? 'down' }}";
-            const infoHtml = document.querySelector('.event-information').innerHTML;
-            // Map HTML
-            const mapHtml = showMap ? `<div class="event-map" style="margin:16px 0;"><iframe class="map embed-responsive-item rounded border border-2 border-" style="height: 300px; width: 100%; position: relative; overflow: hidden;" src="${mapEmbed}" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>` : '';
-            // Layout by mapPosition
-            let finalHtml = '';
-            if (showMap) {
-                if (mapPosition === 'up') {
-                    finalHtml = mapHtml + infoHtml;
-                } else if (mapPosition === 'down') {
-                    finalHtml = infoHtml + mapHtml;
-                } else if (mapPosition === 'left') {
-                    finalHtml = `<div style='display:flex;gap:24px;align-items:flex-start;'><div style='flex:1;max-width:50%'>${mapHtml}</div><div style='flex:1;'>${infoHtml}</div></div>`;
-                } else {
-                    finalHtml = `<div style='display:flex;gap:24px;align-items:flex-start;'><div style='flex:1;'>${infoHtml}</div><div style='flex:1;max-width:50%'>${mapHtml}</div></div>`;
-                }
-            } else {
-                finalHtml = infoHtml;
-            }
-            content.innerHTML = finalHtml;
-        </script>
-    @endif
+        @if($showMap && $mapPosition === 'down')
+            <div class="event-map" style="margin:16px 0 0 0;">
+                <iframe class="map rounded border" style="height:300px;width:100%;border:0;" src="{{ $mapEmbed }}" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+            </div>
+        @endif
+    </div>
 @break
                                 @case('site-goal')
                                     @if(isset($data['goalData']))
@@ -2454,7 +2492,7 @@ $state = $data && $data->state ? (is_string($data->state) ? json_decode($data->s
                                                     @if(isset($nestedComponents[$i]) && is_array($nestedComponents[$i]))
                                                         @foreach($nestedComponents[$i] as $nestedIndex => $nestedComponent)
                                                             @if(isset($nestedComponent['type']))
-                                                                @php $nestedComponentId = "nested-{$i}-{$nestedIndex}"; @endphp
+                                                                @php $nestedComponentId = "nested-{$index}-{$i}-{$nestedIndex}"; @endphp
                                                                 {{-- Each component renders with its own styling like any other component --}}
                                                                 <div class="component mb-4" data-type="{{ $nestedComponent['type'] }}" id="{{ $nestedComponentId }}">
                                                                     <div class="component-content">

@@ -1523,6 +1523,26 @@ if (isset($state['components'])) {
         setTimeout(initCartNow, 100);
     </script>
     @include('layouts.google-analytics', ['website' => $check ?? null])
+    @php
+        $rawPageState = is_string($data->state ?? null) ? json_decode($data->state, true) : ($data->state ?? []);
+        $themeTokens = is_array($rawPageState) && isset($rawPageState['pageSettings']['themeTokens']) && is_array($rawPageState['pageSettings']['themeTokens'])
+            ? $rawPageState['pageSettings']['themeTokens']
+            : [];
+        $tokPrimary = !empty($themeTokens['primary']) ? $themeTokens['primary'] : (!empty($setting->brand_color) ? $setting->brand_color : '#4F46E5');
+        $tokAccent  = !empty($themeTokens['accent'])  ? $themeTokens['accent']  : '#6366F1';
+        $tokSurface = !empty($themeTokens['surface']) ? $themeTokens['surface'] : '#FFFFFF';
+        $tokText    = !empty($themeTokens['text'])    ? $themeTokens['text']    : '#111827';
+        $tokRadius  = !empty($themeTokens['radius'])  ? $themeTokens['radius']  : '12px';
+    @endphp
+    <style>
+        :root {
+            --site-primary: {{ $tokPrimary }};
+            --site-accent: {{ $tokAccent }};
+            --site-surface: {{ $tokSurface }};
+            --site-text: {{ $tokText }};
+            --site-radius: {{ $tokRadius }};
+        }
+    </style>
 </head>
 <body style="background-color: {{ $data->background_color ?? '#fff'}}; margin: 0; padding: 0;">
     @php

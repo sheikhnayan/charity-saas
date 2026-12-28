@@ -105,7 +105,11 @@
 @if(!empty($responsiveCSS))
 <style>
 {!! $responsiveCSS !!}
+</style>
+@endif
 
+@once
+<style>
 .ticket-mask {
         --mask: conic-gradient(from 45deg at left,#0000,#000 1deg 89deg,#0000 90deg) left/51% 16.00px repeat-y,conic-gradient(from -135deg at right,#0000,#000 1deg 89deg,#0000 90deg) 100% calc(50% + 8px)/51% 16.00px repeat-y;
         -webkit-mask: var(--mask);
@@ -498,66 +502,7 @@ h5, .ql-header-5 {
     }
 }
 </style>
-@else
-{{-- Include Quill.js styles even when no responsive CSS --}}
-<style>
-/* Quill.js Class-based Font Styles for Frontend */
-.ql-size-6px { font-size: 6px !important; }
-.ql-size-8px { font-size: 8px !important; }
-.ql-size-10px { font-size: 10px !important; }
-.ql-size-12px { font-size: 12px !important; }
-.ql-size-14px { font-size: 14px !important; }
-.ql-size-16px { font-size: 16px !important; }
-.ql-size-18px { font-size: 18px !important; }
-.ql-size-20px { font-size: 20px !important; }
-.ql-size-24px { font-size: 24px !important; }
-.ql-size-28px { font-size: 28px !important; }
-.ql-size-32px { font-size: 32px !important; }
-.ql-size-36px { font-size: 36px !important; }
-.ql-size-40px { font-size: 40px !important; }
-.ql-size-48px { font-size: 48px !important; }
-
-.ql-font-arial { font-family: Arial, sans-serif !important; }
-.ql-font-helvetica { font-family: 'Helvetica Neue', Helvetica, sans-serif !important; }
-.ql-font-times { font-family: 'Times New Roman', Times, serif !important; }
-.ql-font-georgia { font-family: Georgia, serif !important; }
-.ql-font-verdana { font-family: Verdana, sans-serif !important; }
-.ql-font-courier { font-family: 'Courier New', Courier, monospace !important; }
-.ql-font-outfit { font-family: 'Outfit', sans-serif !important; }
-
-/* SEO-friendly semantic heading styles for frontend */
-h1, .ql-header-1 {
-    font-size: 2.5rem !important;
-    font-weight: bold !important;
-    line-height: 1.2 !important;
-    margin: 1rem 0 0.5rem 0 !important;
-}
-h2, .ql-header-2 {
-    font-size: 2rem !important;
-    font-weight: bold !important;
-    line-height: 1.3 !important;
-    margin: 0.8rem 0 0.4rem 0 !important;
-}
-h3, .ql-header-3 {
-    font-size: 1.75rem !important;
-    font-weight: bold !important;
-    line-height: 1.4 !important;
-    margin: 0.6rem 0 0.3rem 0 !important;
-}
-h4, .ql-header-4 {
-    font-size: 1.5rem !important;
-    font-weight: bold !important;
-    line-height: 1.4 !important;
-    margin: 0.5rem 0 0.25rem 0 !important;
-}
-h5, .ql-header-5 {
-    font-size: 1.25rem !important;
-    font-weight: bold !important;
-    line-height: 1.5 !important;
-    margin: 0.4rem 0 0.2rem 0 !important;
-}
-</style>
-@endif
+@endonce
 
 <div class="component-wrapper" style="{{ $wrapperStyleStr }}" id="{{ $componentId }}">
     @switch($componentType)
@@ -568,6 +513,10 @@ h5, .ql-header-5 {
                 $nestedComponents = $component['nestedComponents'] ?? [];
                 $columns = $innerSectionData['columns'] ?? 1;
                 $gap = $innerSectionData['gap'] ?? '15px';
+                $desktopCols = (int)($innerSectionData['desktopColumns'] ?? 0);
+                $tabletCols  = (int)($innerSectionData['tabletColumns'] ?? 0);
+                $mobileCols  = (int)($innerSectionData['mobileColumns'] ?? 0);
+                $hasCustomResponsiveGrid = ($desktopCols > 0 || $tabletCols > 0 || $mobileCols > 0);
                 $fullWidth = $innerSectionData['fullWidth'] ?? false;
                 $contentWidth = $innerSectionData['contentWidth'] ?? 'full';
                 $contentWidth = $innerSectionData['contentWidth'] ?? 'full'; // 'full' or 'boxed'
@@ -709,7 +658,7 @@ h5, .ql-header-5 {
             
             @if($fullWidth)
                 {{-- Full Width Section - Use CSS to break out of container --}}
-                     <div class="inner-section-fullwidth {{ $animationEnabled ? 'animated-section' : '' }}" id="{{ $componentId }}" style="margin-top: 25px; {{ $sectionStyle }}" data-animation="{{ $animationType }}" data-duration="{{ $animationDuration }}" data-delay="{{ $animationDelay }}">
+                     <div class="inner-section-fullwidth {{ $animationEnabled ? 'animated-section' : '' }}" id="{{ $componentId }}-inner" style="margin-top: 25px; {{ $sectionStyle }}" data-animation="{{ $animationType }}" data-duration="{{ $animationDuration }}" data-delay="{{ $animationDelay }}">
                     @if($hasVideoBackground)
                         <div class="inner-section-video-layer" aria-hidden="true">
                             @if($backgroundVideoType === 'youtube')
@@ -894,7 +843,7 @@ h5, .ql-header-5 {
                 </div>
             @else
                 {{-- Regular Section - Stay within container --}}
-                <div class="inner-section-frontend {{ $animationEnabled ? 'animated-section' : '' }}" id="{{ $componentId }}" style="{{ $sectionStyle }}" data-animation="{{ $animationType }}" data-duration="{{ $animationDuration }}" data-delay="{{ $animationDelay }}">
+                <div class="inner-section-frontend {{ $animationEnabled ? 'animated-section' : '' }}" id="{{ $componentId }}-inner" style="{{ $sectionStyle }}" data-animation="{{ $animationType }}" data-duration="{{ $animationDuration }}" data-delay="{{ $animationDelay }}">
                     @if($hasVideoBackground)
                         <div class="inner-section-video-layer" aria-hidden="true">
                             @if($backgroundVideoType === 'youtube')
@@ -923,6 +872,42 @@ h5, .ql-header-5 {
                             margin-left: calc(-{{ $gap }} / 2);
                             margin-right: calc(-{{ $gap }} / 2);
                         }
+                        @endif
+
+                        @if($hasCustomResponsiveGrid)
+                        #{{ $componentId }} > .inner-section-frontend > .row,
+                        #{{ $componentId }} > .inner-section-fullwidth .row {
+                            display: grid !important;
+                            grid-template-columns: repeat({{ $desktopCols > 0 ? $desktopCols : $columns }}, minmax(0, 1fr)) !important;
+                            gap: {{ $gap ?: '16px' }} !important;
+                            margin-left: 0 !important;
+                            margin-right: 0 !important;
+                        }
+                        #{{ $componentId }} > .inner-section-frontend > .row > [class*="col-"],
+                        #{{ $componentId }} > .inner-section-fullwidth .row > [class*="col-"] {
+                            width: 100% !important;
+                            max-width: 100% !important;
+                            flex: none !important;
+                            padding-left: 0 !important;
+                            padding-right: 0 !important;
+                            min-width: 0 !important;
+                        }
+                        @if($tabletCols > 0)
+                        @media (max-width: 991.98px) and (min-width: 768px) {
+                            #{{ $componentId }} > .inner-section-frontend > .row,
+                            #{{ $componentId }} > .inner-section-fullwidth .row {
+                                grid-template-columns: repeat({{ $tabletCols }}, minmax(0, 1fr)) !important;
+                            }
+                        }
+                        @endif
+                        @if($mobileCols > 0)
+                        @media (max-width: 767.98px) {
+                            #{{ $componentId }} > .inner-section-frontend > .row,
+                            #{{ $componentId }} > .inner-section-fullwidth .row {
+                                grid-template-columns: repeat({{ $mobileCols }}, minmax(0, 1fr)) !important;
+                            }
+                        }
+                        @endif
                         @endif
                     </style>
                     @if($gap !== '0px' && $gap !== '15px')
@@ -1710,8 +1695,14 @@ h5, .ql-header-5 {
                 } else {
                     $text = '<p style="color: #666; font-style: italic;">Text content will appear here. Configure this component in the admin panel.</p>';
                 }
-                // Remove border-related styles from $styleStr
+                // Remove border-related styles from $styleStr while preserving background-color
                 $noBorderStyleStr = preg_replace('/border(-[a-z]+)?\s*:[^;]+;?/i', '', $styleStr);
+                if (!empty($textData['backgroundColor']) && stripos($noBorderStyleStr, 'background-color') === false) {
+                    $noBorderStyleStr .= ' background-color: ' . $textData['backgroundColor'] . ';';
+                }
+                if (!empty($component['style']['backgroundColor']) && stripos($noBorderStyleStr, 'background-color') === false) {
+                    $noBorderStyleStr .= ' background-color: ' . $component['style']['backgroundColor'] . ';';
+                }
             @endphp
             <div class="text-component" style="{{ $noBorderStyleStr }}">
                 {!! $text !!}
@@ -2513,39 +2504,7 @@ h5, .ql-header-5 {
                         font-size: 1em !important;
                         width: 88%;
                     }
-
-                    .inner-section-frontend {
-                        padding: 0 !important;
-                    }
                 }
-                        @if(!empty($hasVideoBackground))
-                        #{{ $componentId }} .inner-section-video-layer {
-                            position: absolute;
-                            inset: 0;
-                            overflow: hidden;
-                            z-index: 0;
-                        }
-                        #{{ $componentId }} .inner-section-video-layer video,
-                        #{{ $componentId }} .inner-section-video-layer iframe {
-                            position: absolute;
-                            inset: 0;
-                            width: 100%;
-                            height: 100%;
-                            object-fit: cover;
-                        }
-                        #{{ $componentId }} .content-wrapper,
-                        #{{ $componentId }} .row,
-                        #{{ $componentId }} .nested-component,
-                        #{{ $componentId }} .animated-column {
-                            position: relative;
-                            z-index: 1;
-                        }
-                        #{{ $componentId }} .inner-section-video-overlay {
-                            position: absolute;
-                            inset: 0;
-                            background: linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.35) 100%);
-                        }
-                        @endif
             </style>
             <div class="custom-banner-wrapper" style="text-align:{{ $banner['textAlign'] ?? 'center' }};{{ $styleStr }}">
                 @if(!empty($banner['imgSrc']))
@@ -2654,7 +2613,7 @@ h5, .ql-header-5 {
                 // Debug: Log the extracted FAQ data
                 error_log("FAQ DATA EXTRACTED: " . json_encode($faqData));
             @endphp
-            <div id="{{ $componentId }}" class="faq-component" style="{{ $styleStr }}">
+            <div id="{{ $componentId }}-inner" class="faq-component" style="{{ $styleStr }}">
                 @php
                     error_log("FAQ QUESTIONS CHECK: " . (empty($faqData['questions']) ? 'EMPTY' : 'HAS DATA'));
                     error_log("FAQ QUESTIONS COUNT: " . count($faqData['questions'] ?? []));
@@ -2819,7 +2778,7 @@ Questions Count: {{ count($faqData['questions'] ?? []) }}
                 }
             @endphp
             
-            <div id="{{ $componentId }}" class="simple-comments-component" style="{{ $styleStr }}">
+            <div id="{{ $componentId }}-inner" class="simple-comments-component" style="{{ $styleStr }}">
                 <div style="
                     background: {{ $simpleCommentsData['backgroundColor'] }};
                     border: 1px solid {{ $simpleCommentsData['borderColor'] }};
@@ -3070,7 +3029,7 @@ Questions Count: {{ count($faqData['questions'] ?? []) }}
                 }
             @endphp
             
-            <div id="{{ $componentId }}" class="disqus-component" style="{{ $styleStr }}">
+            <div id="{{ $componentId }}-inner" class="disqus-component" style="{{ $styleStr }}">
                 <div id="disqus_thread_{{ $componentId }}"></div>
                 
                 <script>
@@ -3136,9 +3095,39 @@ Questions Count: {{ count($faqData['questions'] ?? []) }}
             </div>
         @break
 
+        @case('hero-preset')
+        @case('bento-grid')
+        @case('trust-bar')
+        @case('roi-calculator')
+        @case('offering-summary')
+        @case('pricing-table')
+        @case('sticky-cta')
+        @case('testimonials')
+        @case('activity-ticker')
+        @case('pitch-deck')
+            @include('page-components.modern-components', ['type' => $componentType])
+        @break
+
         @case('invest-cta')
+           @php
+               $ctaProps = $component['properties'] ?? ($component['investCtaData'] ?? []);
+               $ctaBg = $ctaProps['background_color'] ?? ($component['style']['backgroundColor'] ?? '#ffffff');
+               $ctaBtnBg = $ctaProps['button_bg_color'] ?? '#4F46E5';
+               $ctaBtnText = $ctaProps['button_text_color'] ?? '#ffffff';
+               $ctaBtnLabel = $ctaProps['button_text'] ?? 'Invest Now';
+               $ctaTitle = $ctaProps['title'] ?? ($check->investment_title ?? 'Invest in ' . ($check->name ?? 'Our Mission'));
+           @endphp
            <div style="max-width: 100%; overflow: hidden; {{ $styleStr }}">
-               {!! $component['html'] ?? '' !!}
+               @if(!empty($component['html']))
+                   {!! $component['html'] !!}
+               @else
+                   <div class="invest-cta-fallback" style="background: {{ $ctaBg }}; padding: 28px 24px; border-radius: 12px; text-align: center; border: 1px solid rgba(15,23,42,0.08);">
+                       <h3 style="margin: 0 0 12px; font-weight: 700;">{{ $ctaTitle }}</h3>
+                       <a href="{{ url('/invest') }}" class="btn" style="background: {{ $ctaBtnBg }}; color: {{ $ctaBtnText }}; padding: 10px 24px; border-radius: 8px; font-weight: 600; text-decoration: none; display: inline-block;">
+                           {{ $ctaBtnLabel }}
+                       </a>
+                   </div>
+               @endif
            </div>
         @break
 
@@ -3151,11 +3140,11 @@ Questions Count: {{ count($faqData['questions'] ?? []) }}
                 $buttonText = $tierData['buttonText'] ?? 'INVEST NOW';
                 $buttonUrl = $tierData['buttonUrl'] ?? '#';
                 $buttonTarget = $tierData['buttonTarget'] ?? '_self';
-                $backgroundColor = $tierData['backgroundColor'] ?? '#1a1a1a';
+                $backgroundColor = $tierData['backgroundColor'] ?? ($component['style']['backgroundColor'] ?? '#1a1a1a');
                 $backgroundImage = $tierData['backgroundImage'] ?? '';
                 $backgroundType = $tierData['backgroundType'] ?? 'color';
-                $textColor = $tierData['textColor'] ?? '#ffffff';
-                $buttonBgColor = $tierData['buttonBgColor'] ?? '#28a745';
+                $textColor = $tierData['textColor'] ?? ($component['style']['color'] ?? '#ffffff');
+                $buttonBgColor = $tierData['buttonBgColor'] ?? '#4F46E5';
                 $buttonTextColor = $tierData['buttonTextColor'] ?? '#ffffff';
                 $borderRadius = $tierData['borderRadius'] ?? '12px';
                 $padding = $tierData['padding'] ?? '2rem';
@@ -3168,18 +3157,19 @@ Questions Count: {{ count($faqData['questions'] ?? []) }}
                 } else {
                     $backgroundStyle = "background-color: {$backgroundColor};";
                 }
-                
-                // Temporary debug - remove after testing
-                if ($backgroundType === 'image') {
-                    error_log("INVESTMENT TIER FRONTEND DEBUG: Type={$backgroundType}, Image={$backgroundImage}, Style={$backgroundStyle}");
-                }
-                
-                // Temporary debug - remove after testing
-                if ($backgroundType === 'image') {
-                    error_log("INVESTMENT TIER FRONTEND DEBUG: Type={$backgroundType}, Image={$backgroundImage}, Style={$backgroundStyle}");
-                }
             @endphp
-            {!! $component['html'] ?? '' !!}
+            @if(!empty($component['html']))
+                {!! $component['html'] !!}
+            @else
+                <div class="investment-tier-card" style="{{ $backgroundStyle }} color: {{ $textColor }}; border-radius: {{ $borderRadius }}; padding: {{ $padding }}; text-align: center;">
+                    <div style="font-size: 0.85rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; margin-bottom: 8px;">{{ $tierName }}</div>
+                    <div style="font-size: 2.25rem; font-weight: 800; margin-bottom: 12px;">{{ $tierPrice }}</div>
+                    <p style="margin: 0 0 20px; opacity: 0.9; line-height: 1.5;">{{ $tierDescription }}</p>
+                    <a href="{{ $buttonUrl }}" target="{{ $buttonTarget }}" style="display: inline-block; background: {{ $buttonBgColor }}; color: {{ $buttonTextColor }}; padding: 11px 26px; border-radius: 8px; font-weight: 700; text-decoration: none;">
+                        {{ $buttonText }}
+                    </a>
+                </div>
+            @endif
         @break
 
         @case('feature-grid')
@@ -3214,7 +3204,7 @@ Questions Count: {{ count($faqData['questions'] ?? []) }}
             @endphp
             
             @if(count($features) > 0)
-                <div class="feature-grid-frontend row" style="{{ $styleStr }}">
+                <div class="feature-grid-frontend row mx-0" style="{{ $styleStr }}">
                     @foreach($features as $index => $feature)
                         <div class="feature-item col-md-6" style="display: block;">
                             <div class="feature-icon" style="width: 48px; height: 48px; color: {{ $iconColor }}; display: flex; align-items: center; justify-content: center; margin-bottom: 1rem;">
@@ -3338,10 +3328,6 @@ Questions Count: {{ count($faqData['questions'] ?? []) }}
                     /* Hide lines after every 4th item on desktop */
                     .timeline-line.desktop-hidden {
                         display: none !important;
-                    }
-
-                    .inner-section-frontend {
-                        padding: 0 !important;
                     }
                 }
                 
@@ -4984,7 +4970,7 @@ Extracted Video Data: {{ json_encode($videoData, JSON_PRETTY_PRINT) }}</pre>
                     // dd($alertStyleStr);
 
                     @endphp
-        <div class="row" style="{{ $wrapperStyleStr }}">
+        <div class="row" style="{{ $wrapperStyleStr }} {{ $alertStyleStr }}">
                 <div class="col-12 col-md-11 col-lg-9 col-xl-7 d-flex align-items-center" style="margin: auto;">
                     <div class="input-group input-group-lg">
                         <span class="input-group-text">
@@ -4999,7 +4985,7 @@ Extracted Video Data: {{ json_encode($videoData, JSON_PRETTY_PRINT) }}</pre>
                         </div>
                         <div id="studentListContainer" class="row" style="display: flex; flex-wrap: wrap; gap: 20px;">
     @php
-        $students = App\Models\User::whereIn('role', ['individual', 'group_leader', 'member'])->where('website_id', $check->id)->latest()->get();
+        $students = App\Models\User::whereIn('role', ['student', 'individual', 'group_leader', 'member'])->where('website_id', $check->id)->latest()->get();
     @endphp
 
     @foreach ($students as $index => $student)
@@ -5543,7 +5529,7 @@ Extracted Video Data: {{ json_encode($videoData, JSON_PRETTY_PRINT) }}</pre>
                 </script>
             @else
                 {{-- New Advanced Newsletter Form Design --}}
-                <section class="newsletter-section" style="background-color: {{ $backgroundColor }}; color: {{ $textColor }}; padding: 40px 20px;" id="{{ $componentId }}">
+                <section class="newsletter-section" style="background-color: {{ $component['style']['backgroundColor'] ?? $backgroundColor }}; color: {{ $component['style']['color'] ?? $textColor }}; padding: 40px 20px;" id="{{ $componentId }}-inner">
                     <div style="max-width: 600px; margin: 0 auto;">
                         <form class="newsletter-form" action="{{ route('newsletter.subscribe') }}" method="POST" style="width: 100%;">
                             @csrf
@@ -6204,7 +6190,10 @@ Extracted Video Data: {{ json_encode($videoData, JSON_PRETTY_PRINT) }}</pre>
                     }
                 </style>
                 
-                <div id="{{ $componentId }}" style="{{ $styleStr }}" class="modern-auth-container">
+                @php
+                    $authBgOverride = !empty($component['style']['backgroundColor']) ? 'background: ' . $component['style']['backgroundColor'] . ' !important; background-color: ' . $component['style']['backgroundColor'] . ' !important;' : '';
+                @endphp
+                <div id="{{ $componentId }}-inner" style="{{ $styleStr }} {{ $authBgOverride }}" class="modern-auth-container">
                     {{-- Registration Success Modal --}}
                     @if(session('success'))
                     <div class="modal" id="successModal" tabindex="-1" aria-labelledby="successModalLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
@@ -7223,7 +7212,7 @@ Extracted Video Data: {{ json_encode($videoData, JSON_PRETTY_PRINT) }}</pre>
                 }
             @endphp
             
-            <div id="{{ $componentId }}" class="statistics-metric-component" style="{{ $styleStr }}">
+            <div id="{{ $componentId }}-inner" class="statistics-metric-component" style="{{ $styleStr }}">
                 <div class="statistics-metric-card" 
                      style="{{ $backgroundStyle }} 
                             padding: {{ $padding }}; 
@@ -8271,7 +8260,7 @@ Extracted Video Data: {{ json_encode($videoData, JSON_PRETTY_PRINT) }}</pre>
                 $horizontalAlignClass = $textAlign === 'left' ? 'flex-start' : ($textAlign === 'right' ? 'flex-end' : 'center');
             @endphp
             
-            <div class="video-background-component" id="{{ $componentId }}" style="{{ $styleStr }}">
+            <div class="video-background-component" id="{{ $componentId }}-inner" style="{{ $styleStr }}">
                 <div class="video-background-section" style="position: relative; min-height: {{ $minHeight }}px; overflow: hidden; display: flex; align-items: {{ $verticalAlignClass }}; justify-content: center;">
                     {{-- Video Element --}}
                     <video 
@@ -8380,21 +8369,25 @@ Extracted Video Data: {{ json_encode($videoData, JSON_PRETTY_PRINT) }}</pre>
 
         @case('property-listing-grid')
             @php
-                // Get component settings with defaults
-                $columns = $component['columns'] ?? 3;
-                $perPage = $component['perPage'] ?? 9;
-                $showFilter = ($component['showFilter'] ?? 'true') === 'true';
-                $defaultCategory = $component['defaultCategory'] ?? 'all';
-                $showCarousel = ($component['showCarousel'] ?? 'true') === 'true';
-                $descriptionLength = $component['descriptionLength'] ?? 100;
-                $showShares = ($component['showShares'] ?? 'true') === 'true';
-                $sortBy = $component['sort'] ?? 'newest';
-                $cardStyle = $component['cardStyle'] ?? 'border';
-                $primaryColor = $component['primaryColor'] ?? '#667eea';
-                $bgColor = $component['bgColor'] ?? '#ffffff';
-                $padding = $component['padding'] ?? 60;
-                $sectionTitle = $component['title'] ?? '';
-                $sectionSubtitle = $component['subtitle'] ?? '';
+                // Get component settings with defaults (supports both nested properties and legacy top-level keys)
+                $props = is_array($component['properties'] ?? null) ? $component['properties'] : [];
+                $columns = max(1, min(4, (int)($props['columns'] ?? $component['columns'] ?? 3)));
+                $perPage = max(1, (int)($props['perPage'] ?? $component['perPage'] ?? 9));
+                $showFilterVal = $props['showFilter'] ?? $component['showFilter'] ?? 'true';
+                $showFilter = ($showFilterVal === true || $showFilterVal === 'true' || $showFilterVal === '1' || $showFilterVal === 1);
+                $defaultCategory = $props['defaultCategory'] ?? $component['defaultCategory'] ?? 'all';
+                $showCarouselVal = $props['showCarousel'] ?? $component['showCarousel'] ?? 'true';
+                $showCarousel = ($showCarouselVal === true || $showCarouselVal === 'true' || $showCarouselVal === '1' || $showCarouselVal === 1);
+                $descriptionLength = (int)($props['descriptionLength'] ?? $component['descriptionLength'] ?? 100);
+                $showSharesVal = $props['showShares'] ?? $component['showShares'] ?? 'true';
+                $showShares = ($showSharesVal === true || $showSharesVal === 'true' || $showSharesVal === '1' || $showSharesVal === 1);
+                $sortBy = $props['sort'] ?? $component['sort'] ?? 'newest';
+                $cardStyle = $props['cardStyle'] ?? $component['cardStyle'] ?? 'border';
+                $primaryColor = $props['primaryColor'] ?? $component['primaryColor'] ?? '#667eea';
+                $bgColor = $props['bgColor'] ?? $component['bgColor'] ?? '#ffffff';
+                $padding = (int)($props['padding'] ?? $component['padding'] ?? 60);
+                $sectionTitle = $props['title'] ?? $component['title'] ?? '';
+                $sectionSubtitle = $props['subtitle'] ?? $component['subtitle'] ?? '';
                 
                 // Get properties with their categories
                 $properties = \App\Models\Ticket::where('website_id', $check->id)
@@ -8950,10 +8943,6 @@ Extracted Video Data: {{ json_encode($videoData, JSON_PRETTY_PRINT) }}</pre>
                         max-width: 50% !important;
                         flex: 0 0 50% !important;
                     }
-
-                    .inner-section-frontend {
-                        padding: 0 !important;
-                    }
                 }
             </style>
 
@@ -9015,22 +9004,27 @@ Extracted Video Data: {{ json_encode($videoData, JSON_PRETTY_PRINT) }}</pre>
 
         @case('product-listing-grid')
             @php
-                // Get component settings with defaults
-                $columns = $component['columns'] ?? 3;
-                $perPage = $component['perPage'] ?? 12;
-                $showFilter = ($component['showFilter'] ?? 'true') === 'true';
-                $defaultCategory = $component['defaultCategory'] ?? 'all';
-                $showCarousel = ($component['showCarousel'] ?? 'true') === 'true';
-                $descriptionLength = $component['descriptionLength'] ?? 100;
-                $showPrice = ($component['showPrice'] ?? 'true') === 'true';
-                $showStock = ($component['showStock'] ?? 'true') === 'true';
-                $sortBy = $component['sort'] ?? 'newest';
-                $cardStyle = $component['cardStyle'] ?? 'border';
-                $primaryColor = $component['primaryColor'] ?? '#3b82f6';
-                $bgColor = $component['bgColor'] ?? '#ffffff';
-                $padding = $component['padding'] ?? 60;
-                $sectionTitle = $component['title'] ?? '';
-                $sectionSubtitle = $component['subtitle'] ?? '';
+                // Get component settings with defaults (supports both nested properties and legacy top-level keys)
+                $props = is_array($component['properties'] ?? null) ? $component['properties'] : [];
+                $columns = max(1, min(4, (int)($props['columns'] ?? $component['columns'] ?? 3)));
+                $perPage = max(1, (int)($props['perPage'] ?? $component['perPage'] ?? 12));
+                $showFilterVal = $props['showFilter'] ?? $component['showFilter'] ?? 'true';
+                $showFilter = ($showFilterVal === true || $showFilterVal === 'true' || $showFilterVal === '1' || $showFilterVal === 1);
+                $defaultCategory = $props['defaultCategory'] ?? $component['defaultCategory'] ?? 'all';
+                $showCarouselVal = $props['showCarousel'] ?? $component['showCarousel'] ?? 'true';
+                $showCarousel = ($showCarouselVal === true || $showCarouselVal === 'true' || $showCarouselVal === '1' || $showCarouselVal === 1);
+                $descriptionLength = (int)($props['descriptionLength'] ?? $component['descriptionLength'] ?? 100);
+                $showPriceVal = $props['showPrice'] ?? $component['showPrice'] ?? 'true';
+                $showPrice = ($showPriceVal === true || $showPriceVal === 'true' || $showPriceVal === '1' || $showPriceVal === 1);
+                $showStockVal = $props['showStock'] ?? $component['showStock'] ?? 'true';
+                $showStock = ($showStockVal === true || $showStockVal === 'true' || $showStockVal === '1' || $showStockVal === 1);
+                $sortBy = $props['sort'] ?? $component['sort'] ?? 'newest';
+                $cardStyle = $props['cardStyle'] ?? $component['cardStyle'] ?? 'border';
+                $primaryColor = $props['primaryColor'] ?? $component['primaryColor'] ?? '#3b82f6';
+                $bgColor = $props['bgColor'] ?? $component['bgColor'] ?? '#ffffff';
+                $padding = (int)($props['padding'] ?? $component['padding'] ?? 60);
+                $sectionTitle = $props['title'] ?? $component['title'] ?? '';
+                $sectionSubtitle = $props['subtitle'] ?? $component['subtitle'] ?? '';
                 
                 // Get products with their categories
                 $products = \App\Models\Ticket::where('website_id', $check->id)
@@ -10157,6 +10151,123 @@ Extracted Video Data: {{ json_encode($videoData, JSON_PRETTY_PRINT) }}</pre>
             </script>
         @break
 
+        @case('event-information')
+            @php
+                $info = is_array($component['eventInfoData'] ?? null) ? $component['eventInfoData'] : [];
+                $eventDate = !empty($info['date']) ? $info['date'] : 'Date TBA';
+                $eventAddress = !empty($info['address']) ? $info['address'] : 'Location TBA';
+                $eventTime = !empty($info['time']) ? $info['time'] : 'Time TBA';
+                $mapEmbed = $info['mapEmbed'] ?? '';
+                $showMap = filter_var($info['showMap'] ?? false, FILTER_VALIDATE_BOOLEAN) && !empty($mapEmbed);
+                $mapPosition = $info['mapPosition'] ?? 'down';
+                $color = !empty($component['style']['color']) ? $component['style']['color'] : '#3B82F6';
+                $isSideMap = $showMap && in_array($mapPosition, ['left', 'right'], true);
+            @endphp
+            <div class="event-information" style="padding:20px 16px;border-radius:var(--site-radius, 8px);{{ $styleStr }}">
+                @if($showMap && $mapPosition === 'up')
+                    <div class="event-map" style="margin:0 0 16px 0;">
+                        <iframe class="map rounded border" style="height:300px;width:100%;border:0;" src="{{ $mapEmbed }}" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    </div>
+                @endif
+                <div style="{{ $isSideMap ? 'display:flex;flex-wrap:wrap;gap:24px;align-items:center;' : '' }}">
+                    @if($showMap && $mapPosition === 'left')
+                        <div style="flex:1 1 300px;">
+                            <iframe class="map rounded border" style="height:300px;width:100%;border:0;" src="{{ $mapEmbed }}" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                        </div>
+                    @endif
+                    <div class="icons" style="{{ $isSideMap ? 'flex:1 1 300px;' : 'width:100%;' }}">
+                        <div class="row gy-3 justify-content-center text-center">
+                            <div class="col-12 col-md-4">
+                                <div class="py-3 px-2 rounded h-100 d-flex flex-column justify-content-center align-items-center">
+                                    <i class="fa-solid fa-calendar-days fa-fw fs-3 mb-2" aria-hidden="true" style="color:{{ $color }} !important"></i>
+                                    <h4 class="fs-5 fw-semibold mb-1" style="color:{{ $color }}">When</h4>
+                                    <p class="mb-0 opacity-75" style="color:{{ $color }}">{{ $eventDate }}</p>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <div class="py-3 px-2 rounded h-100 d-flex flex-column justify-content-center align-items-center">
+                                    <i class="fa-solid fa-signs-post fa-fw fs-3 mb-2" aria-hidden="true" style="color:{{ $color }} !important"></i>
+                                    <h4 class="fs-5 fw-semibold mb-1" style="color:{{ $color }}">Where</h4>
+                                    <p class="mb-0 opacity-75" style="color:{{ $color }}">{{ $eventAddress }}</p>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <div class="py-3 px-2 rounded h-100 d-flex flex-column justify-content-center align-items-center">
+                                    <i class="fa-solid fa-clock fa-fw fs-3 mb-2" aria-hidden="true" style="color:{{ $color }} !important"></i>
+                                    <h4 class="fs-5 fw-semibold mb-1" style="color:{{ $color }}">Time</h4>
+                                    <p class="mb-0 opacity-75" style="color:{{ $color }}">{{ $eventTime }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    @if($showMap && $mapPosition === 'right')
+                        <div style="flex:1 1 300px;">
+                            <iframe class="map rounded border" style="height:300px;width:100%;border:0;" src="{{ $mapEmbed }}" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                        </div>
+                    @endif
+                </div>
+                @if($showMap && $mapPosition === 'down')
+                    <div class="event-map" style="margin:16px 0 0 0;">
+                        <iframe class="map rounded border" style="height:300px;width:100%;border:0;" src="{{ $mapEmbed }}" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    </div>
+                @endif
+            </div>
+        @break
+
+        @case('whos-coming')
+            @php
+                $people = is_array($component['whosComingData'] ?? null) ? array_values(array_filter($component['whosComingData'])) : [];
+                $isPlaceholder = empty($people) || $people === ['Person A', 'Person B'] || $people === ['Person A', 'Person B', 'Person C'];
+                if ($isPlaceholder && isset($check->id)) {
+                    try {
+                        $dbNames = \App\Models\Donation::where('website_id', $check->id)
+                            ->whereNotNull('first_name')
+                            ->latest()
+                            ->take(24)
+                            ->get()
+                            ->map(fn($d) => trim(($d->first_name ?? '') . ' ' . ($d->last_name ?? '')))
+                            ->filter()
+                            ->unique()
+                            ->values()
+                            ->all();
+                        if (empty($dbNames)) {
+                            $dbNames = \App\Models\User::where('website_id', $check->id)
+                                ->whereNotNull('name')
+                                ->latest()
+                                ->take(24)
+                                ->pluck('name')
+                                ->filter()
+                                ->unique()
+                                ->values()
+                                ->all();
+                        }
+                        if (!empty($dbNames)) {
+                            $people = $dbNames;
+                        }
+                    } catch (\Throwable $e) {
+                        // Keep fallback list on any DB error
+                    }
+                }
+            @endphp
+            <div class="whos-coming-component">
+                <div class="whos-coming-list p-4" style="border-radius:var(--site-radius, 12px);{{ $styleStr }}">
+                    <h4 class="mb-3" style="font-weight:700;">Who's Coming</h4>
+                    @if(!empty($people))
+                        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+                            @foreach($people as $person)
+                                <span style="display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:rgba(99,102,241,0.08);border:1px solid rgba(99,102,241,0.18);font-size:0.95rem;font-weight:500;">
+                                    <i class="fas fa-user-check" style="opacity:0.75;font-size:0.85em;"></i>
+                                    {{ $person }}
+                                </span>
+                            @endforeach
+                        </div>
+                    @else
+                        <p class="mb-0" style="opacity:0.75;">Be the first to join this event!</p>
+                    @endif
+                </div>
+            </div>
+        @break
+
         @default
             {{-- Fallback for any unhandled component types --}}
             <div style="{{ $styleStr }}">
@@ -10175,6 +10286,7 @@ Extracted Video Data: {{ json_encode($videoData, JSON_PRETTY_PRINT) }}</pre>
 </div>
 
 
+@once
 <script>
     // Add global onclick functions for page builder preview
             if (!window.showLoginFormPreview) {
@@ -10251,3 +10363,4 @@ Extracted Video Data: {{ json_encode($videoData, JSON_PRETTY_PRINT) }}</pre>
                 });
             }
 </script>
+@endonce

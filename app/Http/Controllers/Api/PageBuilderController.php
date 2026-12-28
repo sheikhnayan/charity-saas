@@ -4,103 +4,184 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Page;
+use App\Models\PageRevision;
 use App\Models\Website;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Schema;
 use App\Jobs\CapturePageScreenshot;
 
 class PageBuilderController extends Controller
 {
-    // Save builder state
+    // Save builder state (supports mode = 'publish' | 'draft' and server-side revisions)
     public function save(Request $request, $id)
     {
         $userId = Auth::id();
         $pageId = $id;
 
         $page = Page::find($pageId);
+        if (!$page) {
+            return response()->json(['success' => false, 'error' => 'Page not found'], 404);
+        }
+
         $state = $request->input('state');
-        
-        // Get show_in_menu value from request (sent as metadata)
+        $mode = $request->input('mode', 'publish'); // 'publish' or 'draft'
+        $isDraft = ($mode === 'draft');
+
         $showInMenu = $request->input('show_in_menu', $page->show_in_menu);
-        
-        // Get enable_confetti value from request
         $enableConfetti = $request->input('enable_confetti', $page->enable_confetti ?? 0);
-        
-        // Get background_color value from request
         $backgroundColor = $request->input('background_color', $page->background_color ?? '#ffffff');
 
-        
-        if ($page->is_main_site) {
-            // Main site page - update directly
-            $page->update([
-                'state' => $state,
-                'show_in_menu' => $showInMenu,
-                'enable_confetti' => $enableConfetti,
-                'background_color' => $backgroundColor
-            ]);
-            // dd($page);
+        $hasDraftCol = Schema::hasColumn('pages', 'draft_state');
+        $hasPublishedCol = Schema::hasColumn('pages', 'published_at');
+
+        $payload = [
+            'show_in_menu' => $showInMenu,
+            'enable_confetti' => $enableConfetti,
+            'background_color' => $backgroundColor,
+        ];
+
+        if ($isDraft && $hasDraftCol) {
+            $payload['draft_state'] = $state;
         } else {
-            // Regular website page (existing logic)
-            $websiteId = $page->website_id;
-            
-            $builderState = Page::updateOrCreate(
-                [
-                    'website_id' => $websiteId,
-                    'id' => $pageId,
-                ],
-                [
-                    'state' => $state,
-                    'show_in_menu' => $showInMenu,
-                    'enable_confetti' => $enableConfetti,
-                    'background_color' => $backgroundColor
-                ]
-            );
+            $payload['state'] = $state;
+            if ($hasDraftCol) {
+                $payload['draft_state'] = $state;
+            }
+            if ($hasPublishedCol) {
+                $payload['published_at'] = now();
+            }
         }
-        
-        // Dispatch screenshot capture job (async) - captures full page with header/footer
-        CapturePageScreenshot::dispatch($pageId)->delay(now()->addSeconds(5));
-        
-        return response()->json(['success' => true]);
+
+        $page->update($payload);
+
+        // Record server-side revision snapshot (keep latest 30 per page)
+        if (Schema::hasTable('page_revisions')) {
+            try {
+                PageRevision::create([
+                    'page_id' => $page->id,
+                    'user_id' => $userId,
+                    'label' => $isDraft ? 'Draft Save' : 'Published',
+                    'state' => is_string($state) ? (json_decode($state, true) ?? $state) : $state,
+                    'is_published' => !$isDraft,
+                ]);
+
+                $keepIds = PageRevision::where('page_id', $page->id)
+                    ->latest('id')
+                    ->take(30)
+                    ->pluck('id');
+                if ($keepIds->isNotEmpty()) {
+                    PageRevision::where('page_id', $page->id)
+                        ->whereNotIn('id', $keepIds)
+                        ->delete();
+                }
+            } catch (\Throwable $e) {
+                // Non-blocking: revision logging should never fail a page save
+            }
+        }
+
+        if (!$isDraft) {
+            CapturePageScreenshot::dispatch($pageId)->delay(now()->addSeconds(5));
+        }
+
+        return response()->json([
+            'success' => true,
+            'mode' => $isDraft ? 'draft' : 'publish',
+            'published_at' => $hasPublishedCol && $page->published_at ? $page->published_at->toDateTimeString() : null,
+        ]);
     }
 
     // Load builder state
     public function load(Request $request, $id)
     {
-        $userId = Auth::id();
         $pageId = $id;
-
         $page = Page::find($pageId);
 
-        if ($page->is_main_site) {
-            // Main site page
-            $builderState = $page;
-        } else {
-            // Regular website page (existing logic)
-            $websiteId = $page->website_id;
-            $builderState = Page::where('website_id', $websiteId)
+        if ($page && !$page->is_main_site) {
+            $builderState = Page::where('website_id', $page->website_id)
                 ->where('id', $pageId)
                 ->first();
+        } else {
+            $builderState = $page;
         }
-        
+
         if ($builderState) {
-            // Parse the state JSON if it's a string
-            $state = is_string($builderState->state) ? json_decode($builderState->state, true) : $builderState->state;
-            
-            // Ensure state is an array with components and pageSettings
+            $hasDraftCol = Schema::hasColumn('pages', 'draft_state');
+            $rawPublished = $builderState->state;
+            $rawDraft = $hasDraftCol ? $builderState->draft_state : null;
+
+            $activeRaw = !empty($rawDraft) ? $rawDraft : $rawPublished;
+            $state = is_string($activeRaw) ? json_decode($activeRaw, true) : $activeRaw;
+
             if (!is_array($state)) {
                 $state = [];
             }
-            
-            // Ensure pageSettings exists and include background_color
             if (!isset($state['pageSettings'])) {
                 $state['pageSettings'] = [];
             }
-            
+
             $state['pageSettings']['backgroundColor'] = $builderState->background_color ?? '#ffffff';
-            
-            return response()->json(['state' => $state]);
-        } else {
-            return response()->json(['state' => null]);
+
+            $hasUnpublishedDraft = $hasDraftCol && !empty($rawDraft) && json_encode($rawDraft) !== json_encode($rawPublished);
+
+            return response()->json([
+                'state' => $state,
+                'hasUnpublishedDraft' => $hasUnpublishedDraft,
+                'publishedAt' => Schema::hasColumn('pages', 'published_at') && $builderState->published_at
+                    ? $builderState->published_at->toDateTimeString()
+                    : null,
+            ]);
         }
+
+        return response()->json(['state' => null]);
+    }
+
+    // List server-side page revisions
+    public function revisions($id)
+    {
+        if (!Schema::hasTable('page_revisions')) {
+            return response()->json(['revisions' => []]);
+        }
+
+        $revisions = PageRevision::with('user:id,name')
+            ->where('page_id', $id)
+            ->latest('id')
+            ->take(30)
+            ->get()
+            ->map(function ($rev) {
+                $st = is_string($rev->state) ? json_decode($rev->state, true) : $rev->state;
+                $count = is_array($st['components'] ?? null) ? count($st['components']) : 0;
+                return [
+                    'id' => $rev->id,
+                    'label' => $rev->label ?: ($rev->is_published ? 'Published' : 'Draft'),
+                    'is_published' => (bool) $rev->is_published,
+                    'component_count' => $count,
+                    'author' => $rev->user->name ?? 'Admin',
+                    'created_at' => $rev->created_at ? $rev->created_at->format('M d, Y g:i A') : '',
+                ];
+            });
+
+        return response()->json(['revisions' => $revisions]);
+    }
+
+    // Return a specific revision's state for restoring into the canvas
+    public function restoreRevision($id, $revisionId)
+    {
+        if (!Schema::hasTable('page_revisions')) {
+            return response()->json(['success' => false, 'error' => 'Revisions table not available'], 404);
+        }
+
+        $rev = PageRevision::where('page_id', $id)->where('id', $revisionId)->first();
+        if (!$rev) {
+            return response()->json(['success' => false, 'error' => 'Revision not found'], 404);
+        }
+
+        $state = is_string($rev->state) ? json_decode($rev->state, true) : $rev->state;
+
+        return response()->json([
+            'success' => true,
+            'state' => $state,
+            'label' => $rev->label,
+        ]);
     }
 
     public function websites()

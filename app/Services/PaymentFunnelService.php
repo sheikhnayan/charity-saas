@@ -75,8 +75,24 @@ class PaymentFunnelService
             return $existing;
         }
 
-        // Get visitor ID from cookie (Shopify approach)
+        // Get visitor ID from cookie (decrypt safely if called from stateless /api route)
         $visitorId = request()->cookie('_charity_visitor_id');
+        if (is_string($visitorId) && strlen($visitorId) > 64) {
+            try {
+                $decrypted = \Illuminate\Support\Facades\Crypt::decryptString($visitorId);
+                // Laravel cookie format may prefix a 41-char hash + "|"
+                if (str_contains($decrypted, '|')) {
+                    $parts = explode('|', $decrypted, 2);
+                    $decrypted = $parts[1] ?? $decrypted;
+                }
+                $visitorId = $decrypted;
+            } catch (\Throwable $e) {
+                $visitorId = substr(hash('sha256', $visitorId), 0, 36);
+            }
+        }
+        if (is_string($visitorId) && strlen($visitorId) > 64) {
+            $visitorId = substr($visitorId, 0, 64);
+        }
         
         // Get geolocation data from IP
         $ipAddress = request()->ip();
