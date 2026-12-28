@@ -160,7 +160,7 @@ html, body {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 200px;
+  max-width: 150px;
 }
 
 /* Segmented Device Switcher */
@@ -204,6 +204,8 @@ html, body {
   display: flex !important;
   align-items: center !important;
   gap: 6px !important;
+  flex-shrink: 0 !important;
+  flex-wrap: nowrap !important;
 }
 
 .pb-studio-btn {
@@ -211,7 +213,7 @@ html, body {
   align-items: center !important;
   justify-content: center !important;
   gap: 6px !important;
-  height: 32px !important;
+  height: 34px !important;
   padding: 0 11px !important;
   border-radius: 8px !important;
   border: 1px solid var(--pb-chrome-border) !important;
@@ -222,6 +224,8 @@ html, body {
   cursor: pointer;
   transition: all 0.15s ease !important;
   white-space: nowrap;
+  flex-shrink: 0 !important;
+  box-sizing: border-box !important;
 }
 
 .pb-studio-btn:hover {
@@ -237,8 +241,13 @@ html, body {
 }
 
 .pb-studio-btn.pb-icon-only {
-  width: 32px !important;
+  width: 34px !important;
+  min-width: 34px !important;
+  max-width: 34px !important;
+  height: 34px !important;
+  flex: 0 0 34px !important;
   padding: 0 !important;
+  font-size: 0.92rem !important;
 }
 
 .pb-studio-btn-primary {
@@ -346,31 +355,43 @@ html.pb-right-hidden .app > .properties {
 /* Segmented Tabs inside Sidebar */
 .app > .sidebar .sidebar-controls {
   display: grid !important;
-  grid-template-columns: repeat(3, 1fr) !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   gap: 4px !important;
   padding: 4px !important;
   background: var(--pb-chrome-surface) !important;
   border: 1px solid var(--pb-chrome-border) !important;
   border-radius: 10px !important;
   margin: 0 !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
 }
 
 .app > .sidebar .sidebar-tab-btn {
   display: flex !important;
+  flex-direction: column !important;
   align-items: center !important;
   justify-content: center !important;
-  gap: 5px !important;
-  padding: 7px 6px !important;
+  gap: 3px !important;
+  padding: 7px 4px !important;
   border: none !important;
   border-radius: 7px !important;
   background: transparent !important;
   color: var(--pb-chrome-text-soft) !important;
-  font-size: 0.74rem !important;
+  font-size: 0.7rem !important;
   font-weight: 600 !important;
+  line-height: 1.15 !important;
   cursor: pointer;
   transition: all 0.15s ease !important;
   margin: 0 !important;
   width: 100% !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  white-space: nowrap !important;
+  text-overflow: ellipsis !important;
+}
+
+.app > .sidebar .sidebar-tab-btn i {
+  font-size: 0.92rem !important;
 }
 
 .app > .sidebar .sidebar-tab-btn:hover {
@@ -1386,3 +1407,96 @@ html[data-theme="dark"] #pageSettingsTab input[type="checkbox"]:checked {
 .pb-audit-pill.pass { background: rgba(5, 150, 105, 0.14); color: #059669; }
 .pb-audit-pill.warn { background: rgba(217, 119, 6, 0.14); color: #D97706; }
 .pb-audit-pill.fail { background: rgba(220, 38, 38, 0.14); color: #DC2626; }
+
+/* ==========================================================================
+   11. SELF-CONTAINED STUDIO OVERLAY MODALS (CONFLICT-FREE WITH LEGACY .modal)
+   ========================================================================== */
+
+.pb-studio-overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 10050 !important;
+  background: rgba(2, 6, 23, 0.62) !important;
+  backdrop-filter: blur(4px);
+  display: none !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 20px !important;
+}
+
+.pb-studio-overlay.is-open {
+  display: flex !important;
+}
+
+.pb-studio-dialog {
+  width: 100%;
+  max-width: 560px;
+  max-height: 85vh;
+  background: var(--pb-panel-bg);
+  color: var(--pb-panel-body);
+  border: 1px solid var(--pb-panel-border);
+  border-radius: 14px;
+  box-shadow: 0 24px 60px rgba(2, 6, 23, 0.45);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.pb-studio-dialog.is-lg {
+  max-width: 680px;
+}
+
+.pb-studio-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--pb-panel-border);
+}
+
+.pb-studio-dialog-title {
+  margin: 0;
+  font-family: var(--pb-font-display);
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--pb-panel-text);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pb-studio-dialog-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--pb-panel-border);
+  background: var(--pb-panel-surface);
+  color: var(--pb-panel-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.pb-studio-dialog-close:hover {
+  background: var(--pb-accent-soft);
+  color: var(--pb-accent);
+}
+
+.pb-studio-dialog-body {
+  padding: 16px 18px;
+  overflow-y: auto;
+  flex: 1 1 auto;
+}
+
+.pb-studio-dialog-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 18px;
+  border-top: 1px solid var(--pb-panel-border);
+  background: var(--pb-panel-surface);
+}

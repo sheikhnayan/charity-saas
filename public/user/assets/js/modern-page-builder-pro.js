@@ -206,22 +206,21 @@
   }
 
   function showModalSafe(modal) {
-    if (window.bootstrap && window.bootstrap.Modal) {
-      window.bootstrap.Modal.getOrCreateInstance(modal).show();
-    } else {
-      modal.classList.add('show');
-      modal.style.display = 'block';
-    }
+    if (!modal) return;
+    modal.classList.add('is-open');
   }
 
   function hideModalSafe(modal) {
-    if (window.bootstrap && window.bootstrap.Modal) {
-      const inst = window.bootstrap.Modal.getInstance(modal);
-      if (inst) inst.hide();
-    } else {
-      modal.classList.remove('show');
-      modal.style.display = 'none';
-    }
+    if (!modal) return;
+    modal.classList.remove('is-open');
+  }
+
+  function wireOverlayClose(modal) {
+    modal.addEventListener('click', function (e) {
+      if (e.target === modal || e.target.closest('[data-pb-close]')) {
+        hideModalSafe(modal);
+      }
+    });
   }
 
   function applyRestoredState(state, modal) {
@@ -244,23 +243,21 @@
     if (!modal) {
       modal = document.createElement('div');
       modal.id = 'pbHistoryModal';
-      modal.className = 'modal fade';
-      modal.tabIndex = -1;
+      modal.className = 'pb-studio-overlay';
       modal.innerHTML = `
-        <div class="modal-dialog modal-dialog-centered">
-          <div class="modal-content">
-            <div class="modal-header">
-              <h5 class="modal-title"><i class="bi bi-clock-history me-2"></i>Revision History</h5>
-              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body" id="pbHistoryBody" style="max-height: 400px; overflow-y: auto;"></div>
-            <div class="modal-footer">
-              <small class="text-muted me-auto" id="pbHistoryFooterNote">Server & local snapshots</small>
-              <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
-            </div>
+        <div class="pb-studio-dialog" role="dialog" aria-modal="true" aria-label="Revision History">
+          <div class="pb-studio-dialog-header">
+            <h5 class="pb-studio-dialog-title"><i class="bi bi-clock-history"></i> Revision History</h5>
+            <button type="button" class="pb-studio-dialog-close" data-pb-close aria-label="Close">&times;</button>
+          </div>
+          <div class="pb-studio-dialog-body" id="pbHistoryBody"></div>
+          <div class="pb-studio-dialog-footer">
+            <small class="text-muted" id="pbHistoryFooterNote">Server &amp; local snapshots</small>
+            <button type="button" class="btn btn-secondary btn-sm" data-pb-close>Close</button>
           </div>
         </div>`;
       document.body.appendChild(modal);
+      wireOverlayClose(modal);
     }
 
     const body = document.getElementById('pbHistoryBody');
@@ -558,23 +555,21 @@
     if (!modal) {
       modal = document.createElement('div');
       modal.id = 'pbAuditModal';
-      modal.className = 'modal fade';
-      modal.tabIndex = -1;
+      modal.className = 'pb-studio-overlay';
       modal.innerHTML = `
-        <div class="modal-dialog modal-dialog-centered modal-lg">
-          <div class="modal-content">
-            <div class="modal-header">
-              <h5 class="modal-title"><i class="bi bi-shield-check me-2"></i>Pre-Publish Health Check</h5>
-              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body" id="pbAuditBody" style="max-height: 460px; overflow-y: auto;"></div>
-            <div class="modal-footer">
-              <button type="button" class="btn btn-outline-primary btn-sm me-auto" id="pbAuditRerunBtn"><i class="bi bi-arrow-clockwise me-1"></i>Re-scan Page</button>
-              <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
-            </div>
+        <div class="pb-studio-dialog is-lg" role="dialog" aria-modal="true" aria-label="Pre-Publish Health Check">
+          <div class="pb-studio-dialog-header">
+            <h5 class="pb-studio-dialog-title"><i class="bi bi-shield-check"></i> Pre-Publish Health Check</h5>
+            <button type="button" class="pb-studio-dialog-close" data-pb-close aria-label="Close">&times;</button>
+          </div>
+          <div class="pb-studio-dialog-body" id="pbAuditBody"></div>
+          <div class="pb-studio-dialog-footer">
+            <button type="button" class="btn btn-outline-primary btn-sm" id="pbAuditRerunBtn"><i class="bi bi-arrow-clockwise me-1"></i>Re-scan Page</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-pb-close>Close</button>
           </div>
         </div>`;
       document.body.appendChild(modal);
+      wireOverlayClose(modal);
       document.getElementById('pbAuditRerunBtn')?.addEventListener('click', openHealthModal);
     }
 
